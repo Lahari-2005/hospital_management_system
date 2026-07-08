@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+Doctors | CuraNova Hospital
+{% endblock %}
+
+{% block content %}
+
+<section class="py-5">
+
+    <div class="container">
+
+        <h1 class="text-center fw-bold mb-5">
+            Our Doctors
+        </h1>
+
+        <!-- Search & Filter -->
+
+        <div class="row mb-4">
+
+            <div class="col-md-6 mb-3">
+
+                <input type="text" id="doctorSearch" class="form-control" placeholder="Search doctor or specialization">
+
+            </div>
+
+            <div class="col-md-6 mb-3">
+
+                <select id="departmentFilter" class="form-select">
+
+                    <option value="all">
+                        All Departments
+                    </option>
+
+                    {% for value, name in departments %}
+
+                    <option value="{{ value }}">
+                        {{ name }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <!-- Doctor Cards -->
+
+        <div class="row" id="doctorContainer">
+
+            {% for doctor in doctors %}
+
+            <div class="col-lg-4 col-md-6 mb-4 doctor-card" data-department="{{ doctor.department }}"
+                data-name="{{ doctor.name|lower }}" data-specialization="{{ doctor.specialization|lower }}">
+
+                <div class="card h-100 shadow border-0">
+
+                    {% if doctor.profile_photo %}
+
+                    <img src="{{ doctor.profile_photo.url }}" class="card-img-top"
+                        style="height:280px; object-fit:cover;" alt="{{ doctor.name }}">
+
+                    {% else %}
+
+                    <img src="{% static 'images/default-doctor.jpg' %}" class="card-img-top"
+                        style="height:280px; object-fit:cover;" alt="Doctor">
+
+                    {% endif %}
+
+                    <div class="card-body">
+
+                        <h4 class="fw-bold">
+                            Dr. {{ doctor.name }}
+                        </h4>
+
+                        <span class="badge bg-primary mb-2">
+                            {{ doctor.department }}
+                        </span>
+
+                        <p class="text-muted">
+                            {{ doctor.specialization }}
+                        </p>
+
+                        <p>
+                            <strong>Experience:</strong>
+                            {{ doctor.experience }} Years
+                        </p>
+
+                        <p>
+                            <strong>Fee:</strong>
+                            ₹{{ doctor.consultation_fee }}
+                        </p>
+
+                        <a href="{% url 'hospital:book_appointment' %}?doctor={{ doctor.pk }}"
+                           class="btn btn-primary w-100">
+                            <i class="bi bi-calendar-check me-1"></i> Book Appointment
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <div class="col-12">
+
+                <div class="alert alert-warning text-center">
+
+                    No doctors available.
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+    const search = document.getElementById("doctorSearch");
+    const filter = document.getElementById("departmentFilter");
+
+    function filterDoctors() {
+
+        const cards = document.querySelectorAll(".doctor-card");
+
+        cards.forEach(card => {
+
+            const name = card.dataset.name;
+            const specialization = card.dataset.specialization;
+            const department = card.dataset.department;
+
+            const keyword = search.value.toLowerCase();
+
+            const departmentMatch =
+                filter.value === "all" ||
+                department === filter.value;
+
+            const searchMatch =
+                name.includes(keyword) ||
+                specialization.includes(keyword);
+
+            card.style.display =
+                departmentMatch && searchMatch
+                    ? ""
+                    : "none";
+
+        });
+
+    }
+
+    search.addEventListener("keyup", filterDoctors);
+    filter.addEventListener("change", filterDoctors);
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,29 @@
+### Python ###
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+### Django ###
+db.sqlite3
+staticfiles/
+# Keep media directory tracked but ignore uploaded content
+media/*
+!media/.gitkeep
+
+### Environment ###
+.env
+.env.*
+*.env
+
+### IDEs ###
+.vscode/
+.idea/
+*.swp
+*.swo
+
+### OS ###
+.DS_Store
+Thumbs.db

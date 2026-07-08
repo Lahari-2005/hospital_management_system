@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Medical Report | CuraNova Hospital
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Premium layout design for report screen */
+    .report-card {
+        border: 2px solid #e2e8f0;
+        border-radius: 20px;
+        background-color: #fff;
+    }
+    .report-header {
+        border-bottom: 2px solid #0d6efd;
+    }
+    
+    /* Dark mode overrides */
+    [data-bs-theme="dark"] .report-card {
+        border-color: #334155;
+        background-color: #1e293b;
+    }
+    
+    /* Wording elements for printing reports */
+    @media print {
+        header, footer, nav, .no-print, .btn, .alert-dismissible {
+            display: none !important;
+        }
+        body {
+            background-color: #fff !important;
+            color: #000 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        .container {
+            width: 100% !important;
+            max-width: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        .report-card {
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="py-5 bg-light" style="min-height: calc(100vh - 120px);">
+
+    <div class="container">
+
+        <!-- Navigation Back (Hidden in Print) -->
+        <div class="mb-4 no-print d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <a href="{% url 'hospital:dashboard' %}" class="text-decoration-none fw-semibold">
+                <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+            </a>
+            
+            <div class="d-flex gap-2">
+                <button onclick="window.print()" class="btn btn-outline-dark px-3 py-1.5 rounded-3 fw-semibold">
+                    <i class="bi bi-printer me-1"></i> Print Report
+                </button>
+                <a href="{% url 'hospital:download_report_pdf' report.pk %}" class="btn btn-success px-4 py-1.5 rounded-3 fw-semibold shadow-sm">
+                    <i class="bi bi-file-pdf me-1"></i> Download PDF
+                </a>
+            </div>
+        </div>
+
+        <!-- Medical Report Sheet -->
+        <div class="card report-card shadow-sm overflow-hidden p-5">
+            
+            <!-- Hospital Branding Header -->
+            <div class="report-header pb-4 mb-4 text-center">
+                <h1 class="fw-bold text-primary mb-1">CURANOVA HOSPITAL</h1>
+                <p class="text-muted small mb-0">Smart Healthcare & Patient Portal | Medical Report</p>
+            </div>
+
+            <!-- Patient & Appointment Meta Information Table -->
+            <div class="row g-4 mb-5 p-3 rounded-3 bg-light border">
+                <div class="col-md-6">
+                    <table class="table table-borderless table-sm mb-0">
+                        <tr>
+                            <td class="text-muted fw-semibold py-1.5" style="width: 35%;">Patient ID:</td>
+                            <td class="fw-bold text-dark py-1.5">{{ report.appointment.patient.patient_id }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted fw-semibold py-1.5">Patient Name:</td>
+                            <td class="fw-bold text-dark py-1.5">{{ report.appointment.patient.user.get_full_name|default:report.appointment.patient.user.username }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted fw-semibold py-1.5">Email Address:</td>
+                            <td class="fw-semibold text-muted py-1.5">{{ report.appointment.patient.user.email }}</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <table class="table table-borderless table-sm mb-0">
+                        <tr>
+                            <td class="text-muted fw-semibold py-1.5" style="width: 35%;">Appointment ID:</td>
+                            <td class="fw-bold text-dark py-1.5">#{{ report.appointment.id|stringformat:"06d" }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted fw-semibold py-1.5">Consultant Doctor:</td>
+                            <td class="fw-bold text-primary py-1.5">Dr. {{ report.appointment.doctor.name }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted fw-semibold py-1.5">Department:</td>
+                            <td class="fw-semibold text-muted py-1.5">{{ report.appointment.doctor.department }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted fw-semibold py-1.5">Visit Date / Time:</td>
+                            <td class="fw-semibold text-muted py-1.5">{{ report.appointment.appointment_date|date:"d M Y" }} @ {{ report.appointment.get_time_slot_display }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Diagnosis -->
+            <div class="mb-4">
+                <h5 class="fw-bold text-success border-bottom pb-2 mb-2"><i class="bi bi-heart-pulse-fill me-1"></i> Diagnosis</h5>
+                <p class="text-dark leading-relaxed" style="white-space: pre-wrap;">{{ report.diagnosis|default:"No diagnosis details entered" }}</p>
+            </div>
+
+            <!-- Prescription -->
+            <div class="mb-4">
+                <h5 class="fw-bold text-success border-bottom pb-2 mb-2"><i class="bi bi-receipt-cutoff me-1"></i> Prescription</h5>
+                <p class="text-dark leading-relaxed" style="white-space: pre-wrap;">{{ report.prescription|default:"No prescription details entered" }}</p>
+            </div>
+
+            <!-- Medicines -->
+            <div class="mb-4">
+                <h5 class="fw-bold text-success border-bottom pb-2 mb-2"><i class="bi bi-capsule me-1"></i> Medicines</h5>
+                <p class="text-dark leading-relaxed" style="white-space: pre-wrap;">{{ report.medicines|default:"No medicines listed" }}</p>
+            </div>
+
+            <!-- Tests Recommended -->
+            <div class="mb-4">
+                <h5 class="fw-bold text-success border-bottom pb-2 mb-2"><i class="bi bi-clipboard2-pulse-fill me-1"></i> Tests Recommended</h5>
+                <p class="text-dark leading-relaxed" style="white-space: pre-wrap;">{{ report.tests_recommended|default:"No lab tests recommended" }}</p>
+            </div>
+
+            <!-- Doctor Notes -->
+            <div class="mb-5">
+                <h5 class="fw-bold text-success border-bottom pb-2 mb-2"><i class="bi bi-sticky-fill me-1"></i> Doctor Notes</h5>
+                <p class="text-dark leading-relaxed" style="white-space: pre-wrap;">{{ report.doctor_notes|default:"No additional notes entered" }}</p>
+            </div>
+
+            <!-- Footer signature line -->
+            <div class="mt-5 pt-4 border-top">
+                <div class="row align-items-center">
+                    <div class="col-6">
+                        <p class="text-muted small mb-0">Issued electronically by CuraNova Hospital smart medical database portal.</p>
+                    </div>
+                    <div class="col-6 text-end">
+                        <h6 class="fw-bold mb-0">Authorized Signature</h6>
+                        <p class="text-muted small mb-0">CuraNova Hospital Authority</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

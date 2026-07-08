@@ -1,0 +1,572 @@
+{% extends "base.html" %}
+
+{% block title %}Appointment Confirmed | CuraNova Hospital{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── Page background ─────────────────────────────────── */
+  .success-section {
+    background: linear-gradient(135deg, #e8f5e9 0%, #f0fdf4 60%, #e3f2fd 100%);
+    min-height: calc(100vh - 120px);
+    padding: 60px 0;
+  }
+
+  /* ── Main success card ───────────────────────────────── */
+  .success-card {
+    border: none;
+    border-radius: 24px;
+    box-shadow: 0 16px 56px rgba(25, 135, 84, 0.15);
+    overflow: hidden;
+    animation: slideUp 0.5s ease both;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Top success banner ──────────────────────────────── */
+  .success-banner {
+    background: linear-gradient(135deg, #198754 0%, #0f5132 100%);
+    padding: 52px 40px 44px;
+    text-align: center;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .success-banner::before {
+    content: "";
+    position: absolute;
+    top: -50px; right: -50px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .success-banner::after {
+    content: "";
+    position: absolute;
+    bottom: -60px; left: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .success-icon-ring {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.2rem;
+    position: relative;
+    z-index: 1;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.3); }
+    50%       { box-shadow: 0 0 0 18px rgba(255, 255, 255, 0); }
+  }
+
+  .success-icon-ring i {
+    font-size: 3rem;
+    color: #fff;
+  }
+
+  .success-banner h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .success-banner p {
+    font-size: 0.95rem;
+    opacity: 0.85;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── Status badge ────────────────────────────────────── */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1.5px solid rgba(255, 255, 255, 0.4);
+    border-radius: 50px;
+    padding: 6px 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    position: relative;
+    z-index: 1;
+    margin-top: 0.5rem;
+  }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #69f0ae;
+    display: inline-block;
+    animation: blink 1.4s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.3; }
+  }
+
+  /* ── Details body ────────────────────────────────────── */
+  .details-body {
+    padding: 44px 48px;
+    background: #fff;
+  }
+
+  /* ── Appointment ID highlight ────────────────────────── */
+  .appt-id-box {
+    background: linear-gradient(135deg, #e8f5e9, #f0fdf4);
+    border: 2px solid #a5d6a7;
+    border-radius: 16px;
+    padding: 20px 24px;
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .appt-id-box .label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #388e3c;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .appt-id-box .appt-id {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #1b5e20;
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+
+  /* ── Detail rows ─────────────────────────────────────── */
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 2rem;
+  }
+
+  @media (max-width: 576px) {
+    .detail-grid { grid-template-columns: 1fr; }
+    .details-body { padding: 28px 24px; }
+  }
+
+  .detail-item {
+    background: #f8fafc;
+    border-radius: 14px;
+    border: 1.5px solid #e2e8f0;
+    padding: 16px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .detail-item:hover {
+    border-color: #86efac;
+    box-shadow: 0 4px 16px rgba(25, 135, 84, 0.08);
+  }
+
+  .detail-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .detail-icon.green  { background: #e8f5e9; color: #2e7d32; }
+  .detail-icon.blue   { background: #e3f2fd; color: #1565c0; }
+  .detail-icon.purple { background: #f3e5f5; color: #6a1b9a; }
+  .detail-icon.orange { background: #fff3e0; color: #e65100; }
+  .detail-icon.teal   { background: #e0f2f1; color: #00695c; }
+
+  .detail-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #64748b;
+    margin-bottom: 2px;
+  }
+
+  .detail-value {
+    font-size: 0.97rem;
+    font-weight: 600;
+    color: #1e293b;
+    line-height: 1.3;
+  }
+
+  /* ── Status pill in grid ─────────────────────────────── */
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff8e1;
+    border: 1.5px solid #ffe082;
+    color: #f57f17;
+    border-radius: 50px;
+    padding: 3px 12px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  /* ── Action buttons ──────────────────────────────────── */
+  .action-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn-home {
+    flex: 1;
+    background: linear-gradient(135deg, #198754, #0f5132);
+    border: none;
+    border-radius: 12px;
+    padding: 12px 0;
+    font-weight: 700;
+    font-size: 0.95rem;
+    box-shadow: 0 4px 18px rgba(25, 135, 84, 0.3);
+    transition: transform 0.15s, box-shadow 0.15s;
+    color: #fff;
+  }
+
+  .btn-home:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(25, 135, 84, 0.4);
+    color: #fff;
+  }
+
+  .btn-download {
+    flex: 1;
+    background: linear-gradient(135deg, #0d6efd, #0843c4);
+    border: none;
+    border-radius: 12px;
+    padding: 12px 0;
+    font-weight: 700;
+    font-size: 0.95rem;
+    box-shadow: 0 4px 18px rgba(13, 110, 253, 0.3);
+    transition: transform 0.15s, box-shadow 0.15s;
+    color: #fff;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .btn-download:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(13, 110, 253, 0.4);
+    color: #fff;
+  }
+
+  .btn-book-another {
+    flex: 1;
+    background: #fff;
+    border: 2px solid #198754;
+    border-radius: 12px;
+    padding: 12px 0;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #198754;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .btn-book-another:hover {
+    background: #f0fdf4;
+    color: #155724;
+  }
+
+  /* ── Print tip ───────────────────────────────────────── */
+  .print-tip {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #94a3b8;
+    margin-top: 1.5rem;
+  }
+
+  /* ── Dark Mode Overrides ─────────────────────────────── */
+  [data-bs-theme="dark"] .success-section {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  }
+  [data-bs-theme="dark"] .details-body {
+    background: #1e293b;
+    color: #f1f5f9;
+  }
+  [data-bs-theme="dark"] .appt-id-box {
+    background: rgba(25, 135, 84, 0.15);
+    border-color: rgba(25, 135, 84, 0.35);
+  }
+  [data-bs-theme="dark"] .appt-id-box .label {
+    color: #81c784;
+  }
+  [data-bs-theme="dark"] .appt-id-box .appt-id {
+    color: #a5d6a7;
+  }
+  [data-bs-theme="dark"] .detail-item {
+    background: #1e293b;
+    border-color: #334155;
+  }
+  [data-bs-theme="dark"] .detail-item:hover {
+    border-color: #0d6efd;
+    box-shadow: 0 4px 16px rgba(13, 110, 253, 0.15);
+  }
+  [data-bs-theme="dark"] .detail-icon.green {
+    background: rgba(25, 135, 84, 0.2);
+    color: #81c784;
+  }
+  [data-bs-theme="dark"] .detail-icon.blue {
+    background: rgba(13, 110, 253, 0.2);
+    color: #60a5fa;
+  }
+  [data-bs-theme="dark"] .detail-icon.purple {
+    background: rgba(168, 85, 247, 0.2);
+    color: #c084fc;
+  }
+  [data-bs-theme="dark"] .detail-icon.orange {
+    background: rgba(249, 115, 22, 0.2);
+    color: #ffb74d;
+  }
+  [data-bs-theme="dark"] .detail-icon.teal {
+    background: rgba(20, 184, 166, 0.2);
+    color: #2dd4bf;
+  }
+  [data-bs-theme="dark"] .detail-label {
+    color: #94a3b8;
+  }
+  [data-bs-theme="dark"] .detail-value {
+    color: #f1f5f9;
+  }
+  [data-bs-theme="dark"] .detail-value.reason-text {
+    color: #cbd5e1 !important;
+  }
+  [data-bs-theme="dark"] .specialization-text {
+    color: #94a3b8 !important;
+  }
+  [data-bs-theme="dark"] .status-pill {
+    background: rgba(245, 127, 23, 0.15);
+    border-color: rgba(245, 127, 23, 0.3);
+    color: #ffd54f;
+  }
+  [data-bs-theme="dark"] .btn-book-another {
+    background: transparent;
+    border-color: #2e7d32;
+    color: #81c784;
+  }
+  [data-bs-theme="dark"] .btn-book-another:hover {
+    background: rgba(46, 125, 50, 0.15);
+    color: #a5d6a7;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="success-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-xl-8 col-lg-9 col-md-11">
+
+        <div class="card success-card">
+
+          <!-- ───── Success Banner ───── -->
+          <div class="success-banner">
+            <div class="success-icon-ring">
+              <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <h1>Appointment Confirmed!</h1>
+            <p>Your appointment has been successfully booked at CuraNova Hospital.</p>
+            <div class="status-badge">
+              <span class="status-dot"></span>
+              STATUS: PENDING
+            </div>
+          </div>
+
+          <!-- ───── Detail Body ───── -->
+          <div class="details-body">
+
+            <!-- Appointment ID highlight box -->
+            <div class="appt-id-box">
+              <div class="label">Appointment Number</div>
+              <div class="appt-id">{{ appointment.appointment_number|default:"N/A" }}</div>
+              <div class="label mt-2" style="font-size: 0.75rem; opacity: 0.8; text-transform: none; letter-spacing: 0.5px;">Reference ID: #{{ appointment.id|stringformat:"06d" }}</div>
+            </div>
+
+            <!-- Detail grid -->
+            <div class="detail-grid">
+
+              <!-- Patient ID -->
+              <div class="detail-item">
+                <div class="detail-icon green">
+                  <i class="bi bi-person-badge-fill"></i>
+                </div>
+                <div>
+                  <div class="detail-label">Patient ID</div>
+                  <div class="detail-value">{{ appointment.patient.patient_id }}</div>
+                </div>
+              </div>
+
+              <!-- Patient Name -->
+              <div class="detail-item">
+                <div class="detail-icon blue">
+                  <i class="bi bi-person-fill"></i>
+                </div>
+                <div>
+                  <div class="detail-label">Patient Name</div>
+                  <div class="detail-value">
+                    {{ appointment.patient.user.get_full_name|default:appointment.patient.user.username }}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Doctor Name -->
+              <div class="detail-item">
+                <div class="detail-icon teal">
+                  <i class="bi bi-heart-pulse-fill"></i>
+                </div>
+                <div>
+                  <div class="detail-label">Doctor</div>
+                  <div class="detail-value">Dr. {{ appointment.doctor.name }}</div>
+                  <div class="specialization-text" style="font-size:0.78rem; color:#64748b;">{{ appointment.doctor.specialization }}</div>
+                </div>
+              </div>
+
+              <!-- Department -->
+              <div class="detail-item">
+                <div class="detail-icon purple">
+                  <i class="bi bi-building-fill-cross"></i>
+                </div>
+                <div>
+                  <div class="detail-label">Department</div>
+                  <div class="detail-value">{{ appointment.doctor.department }}</div>
+                </div>
+              </div>
+
+              <!-- Date -->
+              <div class="detail-item">
+                <div class="detail-icon blue">
+                  <i class="bi bi-calendar3-fill"></i>
+                </div>
+                <div>
+                  <div class="detail-label">Appointment Date</div>
+                  <div class="detail-value">{{ appointment.appointment_date|date:"D, d M Y" }}</div>
+                </div>
+              </div>
+
+              <!-- Time Slot -->
+              <div class="detail-item">
+                <div class="detail-icon orange">
+                  <i class="bi bi-clock-fill"></i>
+                </div>
+                <div>
+                  <div class="detail-label">Time Slot</div>
+                  <div class="detail-value">{{ appointment.get_time_slot_display }}</div>
+                </div>
+              </div>
+
+              <!-- Status -->
+              <div class="detail-item">
+                <div class="detail-icon green">
+                  <i class="bi bi-patch-check-fill"></i>
+                </div>
+                <div>
+                  <div class="detail-label">Status</div>
+                  <div>
+                    <span class="status-pill">
+                      <i class="bi bi-hourglass-split"></i>
+                      {{ appointment.status }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Payment Status -->
+              <div class="detail-item">
+                <div class="detail-icon green">
+                  <i class="bi bi-cash-stack"></i>
+                </div>
+                <div>
+                  <div class="detail-label">Payment Status</div>
+                  <div class="detail-value text-success fw-bold">{{ appointment.payment_status }}</div>
+                </div>
+              </div>
+
+              <!-- Payment Method & Transaction ID -->
+              <div class="detail-item" style="grid-column: 1 / -1;">
+                <div class="detail-icon blue">
+                  <i class="bi bi-credit-card-2-front-fill"></i>
+                </div>
+                <div>
+                  <div class="detail-label">Payment Transaction Info</div>
+                  <div class="detail-value" style="font-size: 0.92rem;">
+                    Method: <strong>{{ appointment.payment_method }}</strong> &nbsp;·&nbsp; 
+                    Transaction ID: <code class="text-secondary fw-bold" style="font-size:0.85rem;">{{ appointment.transaction_id }}</code> &nbsp;·&nbsp;
+                    Amount Paid: <strong class="text-primary">₹{{ appointment.amount_paid }}</strong>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+            <!-- /detail-grid -->
+
+            <!-- Reason (if provided) -->
+            {% if appointment.reason %}
+            <div class="detail-item mb-4" style="grid-column:1/-1;">
+              <div class="detail-icon blue" style="margin-top:2px;">
+                <i class="bi bi-chat-left-text-fill"></i>
+              </div>
+              <div>
+                <div class="detail-label">Reason for Visit</div>
+                <div class="detail-value reason-text" style="font-weight:400; font-size:0.9rem; color:#334155;">
+                  {{ appointment.reason }}
+                </div>
+              </div>
+            </div>
+            {% endif %}
+
+            <!-- Action Buttons -->
+            <div class="action-row">
+              <a href="{% url 'hospital:dashboard' %}" class="btn btn-home" style="background: linear-gradient(135deg, #0d6efd, #0843c4); box-shadow: 0 4px 18px rgba(13, 110, 253, 0.3);">
+                <i class="bi bi-speedometer2 me-2"></i>Go to Dashboard
+              </a>
+              <a href="{% url 'hospital:download_appointment_pdf' appointment.pk %}" class="btn btn-download">
+                <i class="bi bi-download me-2"></i>Download Receipt
+              </a>
+              <a href="{% url 'hospital:book_appointment' %}" class="btn btn-book-another">
+                <i class="bi bi-calendar-plus me-2"></i>Book Another
+              </a>
+            </div>
+
+            <p class="print-tip mt-3">
+              <i class="bi bi-shield-check me-1 text-success"></i>
+              Your appointment is secured. You can download the PDF receipt above.
+            </p>
+
+          </div>
+          <!-- /details-body -->
+
+        </div>
+        <!-- /success-card -->
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

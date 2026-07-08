@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %}
+My Medical Reports | CuraNova Hospital
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .report-card {
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+    .report-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08) !important;
+    }
+    .badge-dept {
+        font-size: 0.8rem;
+    }
+    
+    [data-bs-theme="dark"] .report-card {
+        border-color: rgba(255, 255, 255, 0.08);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light" style="min-height: calc(100vh - 120px);">
+    <div class="container">
+        
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-5 flex-wrap gap-3">
+            <div>
+                <h1 class="fw-bold mb-0">My Medical Reports</h1>
+                <p class="text-muted mb-0">Access and download your diagnostic reports and prescriptions</p>
+            </div>
+            <div>
+                <a href="{% url 'hospital:dashboard' %}" class="btn btn-outline-primary px-4 py-2 rounded-3 shadow-sm fw-semibold">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+
+        {% if reports %}
+            <div class="row g-4">
+                {% for report in reports %}
+                    <div class="col-12 col-lg-6">
+                        <div class="card h-100 report-card border-0 shadow-sm rounded-4 p-4">
+                            
+                            <!-- Card Header -->
+                            <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3 flex-wrap gap-2">
+                                <div>
+                                    <h5 class="fw-bold text-dark mb-1">Dr. {{ report.appointment.doctor.name }}</h5>
+                                    <span class="badge bg-primary-subtle text-primary border border-primary rounded-pill badge-dept px-2.5 py-1">
+                                        <i class="bi bi-heart-pulse-fill me-1"></i> {{ report.appointment.doctor.department }}
+                                    </span>
+                                </div>
+                                <div class="text-end">
+                                    <span class="fw-semibold text-muted d-block small">Appointment ID: #{{ report.appointment.id|stringformat:"06d" }}</span>
+                                    <span class="text-muted small" style="font-size: 0.8rem;">
+                                        <i class="bi bi-calendar3 me-1"></i> {{ report.appointment.appointment_date|date:"d M Y" }}
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <!-- Card Body -->
+                            <div class="card-body p-0">
+                                <div class="row g-3 mb-4">
+                                    <!-- Diagnosis -->
+                                    <div class="col-12">
+                                        <h6 class="fw-bold text-success mb-1" style="font-size: 0.9rem;">
+                                            <i class="bi bi-clipboard2-pulse-fill me-1"></i> Diagnosis
+                                        </h6>
+                                        <p class="text-dark small mb-0" style="white-space: pre-wrap;">{{ report.diagnosis|default:"No diagnosis details entered" }}</p>
+                                    </div>
+                                    
+                                    <!-- Prescription -->
+                                    <div class="col-12 col-md-6">
+                                        <h6 class="fw-bold text-primary mb-1" style="font-size: 0.9rem;">
+                                            <i class="bi bi-receipt-cutoff me-1"></i> Prescription
+                                        </h6>
+                                        <p class="text-muted small mb-0" style="white-space: pre-wrap;">{{ report.prescription|default:"No prescription details entered" }}</p>
+                                    </div>
+                                    
+                                    <!-- Medicines -->
+                                    <div class="col-12 col-md-6">
+                                        <h6 class="fw-bold text-primary mb-1" style="font-size: 0.9rem;">
+                                            <i class="bi bi-capsule me-1"></i> Medicines
+                                        </h6>
+                                        <p class="text-muted small mb-0" style="white-space: pre-wrap;">{{ report.medicines|default:"No medicines listed" }}</p>
+                                    </div>
+                                    
+                                    <!-- Tests Recommended -->
+                                    <div class="col-12 col-md-6">
+                                        <h6 class="fw-bold text-warning-emphasis mb-1" style="font-size: 0.9rem;">
+                                            <i class="bi bi-clipboard-check-fill me-1"></i> Tests Recommended
+                                        </h6>
+                                        <p class="text-muted small mb-0" style="white-space: pre-wrap;">{{ report.tests_recommended|default:"No lab tests recommended" }}</p>
+                                    </div>
+                                    
+                                    <!-- Doctor Notes -->
+                                    <div class="col-12 col-md-6">
+                                        <h6 class="fw-bold text-secondary mb-1" style="font-size: 0.9rem;">
+                                            <i class="bi bi-sticky-fill me-1"></i> Doctor Notes
+                                        </h6>
+                                        <p class="text-muted small mb-0" style="white-space: pre-wrap;">{{ report.doctor_notes|default:"No additional notes entered" }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Card Footer -->
+                            <div class="card-footer bg-transparent border-top pt-3 mt-auto d-flex justify-content-between align-items-center flex-wrap gap-2 p-0">
+                                <div>
+                                    <span class="text-muted small" style="font-size: 0.75rem;">
+                                        <i class="bi bi-clock me-1"></i> Report Created Date: {{ report.created_at|date:"d M Y, h:i A" }}
+                                    </span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <a href="{% url 'hospital:report_detail' report.pk %}" class="btn btn-sm btn-link text-decoration-none fw-semibold px-2 py-1">
+                                        <i class="bi bi-eye me-1"></i> View Details
+                                    </a>
+                                    
+                                    {% if report.pdf_file %}
+                                        <a href="{{ report.pdf_file.url }}" class="btn btn-sm btn-success fw-semibold px-3 py-1.5 rounded-3 shadow-sm" download>
+                                            <i class="bi bi-download me-1"></i> Download PDF
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted small fw-medium py-1.5">
+                                            No PDF available.
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <!-- Empty State -->
+            <div class="card border-0 shadow-sm rounded-4 p-5 text-center my-5">
+                <div class="py-5">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-primary-subtle text-primary rounded-circle mb-4" style="width: 100px; height: 100px; font-size: 3rem;">
+                        <i class="bi bi-file-earmark-medical"></i>
+                    </div>
+                    <h3 class="fw-bold mb-2">You don't have any medical reports yet.</h3>
+                    <p class="text-muted mb-4 max-width-md mx-auto">When your consulting doctor records a diagnosis and issues a prescription, your report details will be accessible here.</p>
+                    <a href="{% url 'hospital:book_appointment' %}" class="btn btn-primary px-4 py-2 rounded-3 shadow-sm fw-semibold">
+                        <i class="bi bi-calendar-check me-1"></i> Book an Appointment
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

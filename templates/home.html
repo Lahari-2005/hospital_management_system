@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home | CuraNova Hospital{% endblock %}
+
+{% block content %}
+
+<!-- ================= HERO SECTION ================= -->
+
+<section class="py-5 bg-light">
+
+    <div class="container">
+
+        <div class="row align-items-center">
+
+            <!-- Left Side -->
+
+            <div class="col-lg-6">
+
+                <span class="badge bg-primary fs-6 mb-3">
+                    Smart Healthcare Solution
+                </span>
+
+                <h1 class="display-4 fw-bold">
+
+                    Your Health,
+                    <span class="text-primary">Our Priority</span>
+
+                </h1>
+
+                <p class="lead text-muted mt-4">
+
+                    Welcome to <strong>CuraNova Hospital</strong>,
+                    where experienced doctors, modern technology,
+                    and compassionate care come together to provide
+                    exceptional healthcare services.
+
+                </p>
+
+                <div class="mt-4">
+                    {% if not user.is_authenticated %}
+                    <a href="{% url 'login' %}" class="btn btn-primary btn-lg me-3">
+
+                        <i class="bi bi-box-arrow-in-right me-1"></i>
+
+                        Login
+
+                    </a>
+
+                    <a href="{% url 'hospital:register' %}" class="btn btn-outline-primary btn-lg">
+
+                        <i class="bi bi-person-plus me-1"></i>
+
+                        Register
+
+                    </a>
+                    {% else %}
+                    <a href="{% url 'hospital:book_appointment' %}" class="btn btn-primary btn-lg me-3">
+
+                        <i class="bi bi-calendar-check me-1"></i>
+
+                        Book Appointment
+
+                    </a>
+
+                    <a href="#doctors" class="btn btn-outline-primary btn-lg">
+
+                        <i class="bi bi-person-badge me-1"></i>
+
+                        Find Doctors
+
+                    </a>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <!-- Right Side -->
+
+            <div class="col-lg-6 text-center mt-5 mt-lg-0">
+
+                <img src="{% static 'images/hero.png' %}" class="img-fluid" alt="Hospital">
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+<!-- ================= STATISTICS ================= -->
+
+<section class="py-5">
+
+    <div class="container">
+
+        <div class="row text-center g-4">
+
+            <div class="col-md-3">
+
+                <div class="card border-0 shadow-sm h-100 p-4">
+
+                    <i class="bi bi-person-badge display-4 text-primary"></i>
+
+                    <h2 class="fw-bold mt-3">25+</h2>
+
+                    <p class="text-muted mb-0">
+                        Expert Doctors
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-3">
+
+                <div class="card border-0 shadow-sm h-100 p-4">
+
+                    <i class="bi bi-heart-pulse display-4 text-danger"></i>
+
+                    <h2 class="fw-bold mt-3">5000+</h2>
+
+                    <p class="text-muted mb-0">
+                        Happy Patients
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-3">
+
+                <div class="card border-0 shadow-sm h-100 p-4">
+
+                    <i class="bi bi-hospital display-4 text-success"></i>
+
+                    <h2 class="fw-bold mt-3">4</h2>
+
+                    <p class="text-muted mb-0">
+                        Departments
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-3">
+
+                <div class="card border-0 shadow-sm h-100 p-4">
+
+                    <i class="bi bi-clock-history display-4 text-warning"></i>
+
+                    <h2 class="fw-bold mt-3">24×7</h2>
+
+                    <p class="text-muted mb-0">
+                        Emergency Support
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+<section class="py-5 bg-light" id="doctors">
+
+    <div class="container">
+
+        <h2 class="text-center fw-bold mb-5">
+            Meet Our Specialists
+        </h2>
+
+        <div class="row">
+
+            {% for doctor in doctors %}
+
+            <div class="col-lg-4 col-md-6 mb-4">
+
+                <div class="card h-100 shadow-sm border-0">
+
+                    {% if doctor.profile_photo %}
+                    <img src="{{ doctor.profile_photo.url }}" class="card-img-top"
+                        style="height:300px; object-fit:cover;">
+                    {% endif %}
+
+                    <div class="card-body">
+
+                        <h4 class="fw-bold">
+                            Dr. {{ doctor.name }}
+                        </h4>
+
+                        <span class="badge bg-primary mb-2">
+                            {{ doctor.department }}
+                        </span>
+
+                        <p class="text-muted">
+                            {{ doctor.specialization }}
+                        </p>
+
+                        <p>
+                            <strong>Experience:</strong>
+                            {{ doctor.experience }} Years
+                        </p>
+
+                        <p>
+                            <strong>Fee:</strong>
+                            ₹{{ doctor.consultation_fee }}
+                        </p>
+
+                    </div>
+
+                    <div class="card-footer bg-white border-0">
+
+                        <a href="{% url 'hospital:book_appointment' %}?doctor={{ doctor.pk }}"
+                            class="btn btn-primary w-100">
+                            Book Appointment
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <div class="text-center">
+
+                <h4>No doctors available.</h4>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

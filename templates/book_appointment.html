@@ -1,0 +1,863 @@
+{% extends "base.html" %}
+
+{% block title %}Book Appointment | CuraNova Hospital{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── Page ────────────────────────────────────────────── */
+  .booking-section {
+    background: linear-gradient(135deg, #eaf4fb 0%, #f0f7f4 100%);
+    min-height: calc(100vh - 76px);
+    padding: 52px 0 72px;
+  }
+
+  /* ── Card ────────────────────────────────────────────── */
+  .booking-card {
+    border: none;
+    border-radius: 22px;
+    box-shadow: 0 16px 56px rgba(13, 110, 253, 0.11);
+    overflow: hidden;
+  }
+
+  /* ── Sidebar ─────────────────────────────────────────── */
+  .booking-sidebar {
+    background: linear-gradient(168deg, #0d6efd 0%, #0843c4 100%);
+    color: #fff;
+    padding: 52px 36px 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .sidebar-brand-icon { font-size: 3rem; opacity: .88; margin-bottom: .75rem; }
+
+  .booking-sidebar h2 { font-size: 1.55rem; font-weight: 800; margin-bottom: .35rem; }
+
+  .booking-sidebar p { font-size: .88rem; opacity: .82; line-height: 1.65; margin-bottom: 0; }
+
+  .info-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,.16);
+    border-radius: 50px; padding: 7px 16px;
+    font-size: .82rem; margin-top: .75rem;
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,.2);
+  }
+
+  /* ── Step tracker ────────────────────────────────────── */
+  .step-track { display: flex; align-items: center; gap: 6px; margin-top: 2.2rem; }
+  .step-dot {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: rgba(255,255,255,.22);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: .78rem; flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,.3);
+  }
+  .step-dot.active { background: #fff; color: #0d6efd; border-color: #fff; }
+  .step-line { flex: 1; height: 2px; background: rgba(255,255,255,.25); border-radius: 2px; }
+  .step-label {
+    display: flex; justify-content: space-between;
+    font-size: .7rem; opacity: .72; margin-top: .4rem;
+  }
+
+  /* ── Form panel ──────────────────────────────────────── */
+  .form-panel { padding: 44px 48px; background: #fff; }
+  @media (max-width: 767px) { .form-panel { padding: 28px 22px; } }
+
+  /* ── Patient strip ───────────────────────────────────── */
+  .patient-strip {
+    display: flex; align-items: center; gap: 10px;
+    background: #f0f7ff;
+    border: 1.5px solid #bfdbfe;
+    border-radius: 12px; padding: 11px 18px;
+    font-size: .85rem; color: #1e40af;
+    margin-bottom: 1.6rem;
+  }
+  .patient-strip strong { color: #1e3a8a; }
+
+  /* ── Doctor pre-fill badge ───────────────────────────── */
+  .doctor-badge {
+    display: flex; align-items: center; gap: 16px;
+    background: linear-gradient(135deg, #eff6ff, #dbeafe);
+    border: 2px solid #bfdbfe; border-radius: 16px;
+    padding: 16px 20px; margin-bottom: 1.6rem;
+    position: relative;
+  }
+  .doctor-badge .change-link {
+    position: absolute; top: 12px; right: 16px;
+    font-size: .78rem; color: #2563eb; text-decoration: none; font-weight: 600;
+  }
+  .doctor-badge .change-link:hover { text-decoration: underline; }
+  .doc-avatar {
+    width: 54px; height: 54px; border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb, #60a5fa);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 1.5rem; flex-shrink: 0;
+  }
+  .doc-name { font-size: 1.02rem; font-weight: 700; color: #1e3a8a; margin: 0; }
+  .doc-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .doc-chip {
+    font-size: .74rem; background: #dbeafe; color: #1d4ed8;
+    border-radius: 50px; padding: 2px 10px; font-weight: 600;
+  }
+
+  /* ── Department filter bar ───────────────────────────── */
+  .dept-filter-bar {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.2rem;
+  }
+  .dept-btn {
+    border: 1.5px solid #d1d5db; border-radius: 50px;
+    padding: 5px 16px; font-size: .8rem; font-weight: 600;
+    color: #374151; background: #fff; cursor: pointer;
+    transition: all .18s; white-space: nowrap;
+  }
+  .dept-btn:hover { border-color: #0d6efd; color: #0d6efd; background: #eff6ff; }
+  .dept-btn.active { background: #0d6efd; color: #fff; border-color: #0d6efd; }
+
+  /* ── Form controls ───────────────────────────────────── */
+  .form-label {
+    font-weight: 700; font-size: .84rem;
+    color: #374151; margin-bottom: 5px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .form-label .badge-opt {
+    font-weight: 400; font-size: .74rem;
+    color: #9ca3af; background: #f3f4f6;
+    border-radius: 4px; padding: 1px 7px;
+  }
+  .form-control, .form-select {
+    border-radius: 11px; border: 1.5px solid #d1d5db;
+    padding: 10px 14px; font-size: .92rem;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+  }
+  .form-control:focus, .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 3px rgba(13,110,253,.14);
+  }
+  .form-control.is-invalid, .form-select.is-invalid {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 3px rgba(220,53,69,.1);
+  }
+  .form-control.is-valid, .form-select.is-valid {
+    border-color: #198754;
+    box-shadow: 0 0 0 3px rgba(25,135,84,.1);
+  }
+  .invalid-feedback { font-size: .82rem; font-weight: 500; margin-top: 5px; }
+
+  /* ── Slot grid ───────────────────────────────────────── */
+  .slot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+    gap: 8px; margin-top: 4px;
+  }
+  .slot-btn {
+    border: 1.5px solid #d1d5db; border-radius: 10px;
+    padding: 9px 8px; font-size: .82rem; font-weight: 600;
+    text-align: center; cursor: pointer; background: #fff;
+    color: #374151; transition: all .18s;
+    position: relative; user-select: none;
+  }
+  .slot-btn:hover:not(.booked):not(.selected) {
+    border-color: #0d6efd; color: #0d6efd; background: #eff6ff;
+  }
+  .slot-btn.selected {
+    background: #0d6efd; color: #fff;
+    border-color: #0d6efd;
+    box-shadow: 0 2px 10px rgba(13,110,253,.35);
+  }
+  .slot-btn.booked {
+    background: #fef2f2; color: #9ca3af;
+    border-color: #fee2e2; cursor: not-allowed;
+    text-decoration: line-through;
+  }
+  .slot-btn.booked::after {
+    content: "Taken";
+    display: block; font-size: .65rem; font-weight: 700;
+    color: #dc3545; text-decoration: none; margin-top: 1px;
+  }
+  .slot-status-msg {
+    font-size: .8rem; color: #6b7280;
+    margin-top: .5rem; min-height: 1.2em;
+  }
+  .slot-loading { color: #6b7280; font-size: .82rem; }
+
+  /* ── Error banner (non-field) ────────────────────────── */
+  .error-banner {
+    display: flex; align-items: flex-start; gap: 12px;
+    background: #fef2f2; border: 1.5px solid #fecaca;
+    border-radius: 12px; padding: 14px 18px; margin-bottom: 1.4rem;
+  }
+  .error-banner i { color: #dc3545; font-size: 1.25rem; flex-shrink: 0; margin-top: 1px; }
+  .error-banner .error-text { font-size: .88rem; color: #991b1b; line-height: 1.55; }
+
+  /* ── Section divider ─────────────────────────────────── */
+  .form-section-title {
+    font-size: .78rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: #9ca3af;
+    border-bottom: 1.5px solid #f3f4f6; padding-bottom: 6px; margin-bottom: 1.2rem;
+    margin-top: 1.8rem;
+  }
+
+  /* ── Submit button ───────────────────────────────────── */
+  .btn-book {
+    border: none; border-radius: 13px;
+    padding: 14px 0; font-size: 1rem; font-weight: 700;
+    letter-spacing: .2px;
+    background: linear-gradient(135deg, #0d6efd 0%, #0843c4 100%);
+    box-shadow: 0 4px 20px rgba(13,110,253,.33);
+    transition: transform .15s, box-shadow .15s;
+    color: #fff;
+  }
+  .btn-book:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(13,110,253,.44); color: #fff; }
+  .btn-book:active { transform: translateY(0); }
+  .btn-book:disabled { opacity: .75; transform: none; }
+
+  /* ── Availability hint ───────────────────────────────── */
+  .avail-legend {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    font-size: .78rem; color: #6b7280; margin-top: .9rem;
+  }
+  .avail-legend span { display: flex; align-items: center; gap: 5px; }
+  .leg-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    display: inline-block; border: 1.5px solid;
+  }
+  .leg-available { background: #fff; border-color: #d1d5db; }
+  .leg-selected  { background: #0d6efd; border-color: #0d6efd; }
+  .leg-booked    { background: #fef2f2; border-color: #fee2e2; }
+
+  /* ── Booking Title and Subtitle ──────────────────────── */
+  .booking-title { color: #111827; }
+  .booking-subtitle { color: #6b7280; }
+  .booking-avail-text { color: #6b7280; }
+
+  /* ── Dark Mode Overrides ─────────────────────────────── */
+  [data-bs-theme="dark"] .booking-section {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  }
+  [data-bs-theme="dark"] .booking-title {
+    color: #f1f5f9;
+  }
+  [data-bs-theme="dark"] .booking-subtitle {
+    color: #94a3b8;
+  }
+  [data-bs-theme="dark"] .booking-avail-text {
+    color: #94a3b8;
+  }
+  [data-bs-theme="dark"] .booking-card {
+    border: 1px solid #334155 !important;
+    box-shadow: 0 16px 56px rgba(0, 0, 0, 0.4);
+  }
+  [data-bs-theme="dark"] .form-panel {
+    background: #1e293b;
+    color: #f1f5f9;
+  }
+  [data-bs-theme="dark"] .patient-strip {
+    background: rgba(13, 110, 253, 0.15);
+    border-color: rgba(13, 110, 253, 0.3);
+    color: #93c5fd;
+  }
+  [data-bs-theme="dark"] .patient-strip strong {
+    color: #bfdbfe;
+  }
+  [data-bs-theme="dark"] .doctor-badge {
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.6), rgba(15, 23, 42, 0.8));
+    border-color: #334155;
+  }
+  [data-bs-theme="dark"] .doctor-badge .change-link {
+    color: #60a5fa;
+  }
+  [data-bs-theme="dark"] .doc-name {
+    color: #f1f5f9;
+  }
+  [data-bs-theme="dark"] .doc-chip {
+    background: #1e293b;
+    color: #93c5fd;
+    border: 1px solid #334155;
+  }
+  [data-bs-theme="dark"] .dept-btn {
+    border-color: #475569;
+    color: #cbd5e1;
+    background: #1e293b;
+  }
+  [data-bs-theme="dark"] .dept-btn:hover {
+    border-color: #3b82f6;
+    color: #3b82f6;
+    background: rgba(13, 110, 253, 0.15);
+  }
+  [data-bs-theme="dark"] .dept-btn.active {
+    background: #0d6efd;
+    color: #fff;
+    border-color: #0d6efd;
+  }
+  [data-bs-theme="dark"] .form-label {
+    color: #cbd5e1;
+  }
+  [data-bs-theme="dark"] .form-label .badge-opt {
+    color: #94a3b8;
+    background: #1e293b;
+  }
+  [data-bs-theme="dark"] .slot-btn {
+    border-color: #475569;
+    background: #1e293b;
+    color: #cbd5e1;
+  }
+  [data-bs-theme="dark"] .slot-btn:hover:not(.booked):not(.selected) {
+    border-color: #3b82f6;
+    color: #3b82f6;
+    background: rgba(13, 110, 253, 0.15);
+  }
+  [data-bs-theme="dark"] .slot-btn.selected {
+    background: #0d6efd;
+    color: #fff;
+    border-color: #0d6efd;
+    box-shadow: 0 2px 10px rgba(13, 110, 253, 0.35);
+  }
+  [data-bs-theme="dark"] .slot-btn.booked {
+    background: rgba(239, 68, 68, 0.1);
+    color: #64748b;
+    border-color: rgba(239, 68, 68, 0.25);
+  }
+  [data-bs-theme="dark"] .slot-btn.booked::after {
+    color: #f87171;
+  }
+  [data-bs-theme="dark"] .avail-legend {
+    color: #94a3b8;
+  }
+  [data-bs-theme="dark"] .leg-available {
+    background: #1e293b;
+    border-color: #475569;
+  }
+  [data-bs-theme="dark"] .leg-selected {
+    background: #0d6efd;
+    border-color: #0d6efd;
+  }
+  [data-bs-theme="dark"] .leg-booked {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: rgba(239, 68, 68, 0.25);
+  }
+  [data-bs-theme="dark"] .slot-status-msg,
+  [data-bs-theme="dark"] .slot-loading {
+    color: #94a3b8;
+  }
+  [data-bs-theme="dark"] .form-section-title {
+    color: #94a3b8;
+    border-bottom-color: #334155;
+  }
+  [data-bs-theme="dark"] .error-banner {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: rgba(239, 68, 68, 0.25);
+  }
+  [data-bs-theme="dark"] .error-banner .error-text {
+    color: #f87171;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="booking-section">
+  <div class="container">
+
+    <!-- Page heading -->
+    <div class="text-center mb-4">
+      <p class="mb-1 text-uppercase fw-bold booking-subtitle" style="font-size:.78rem; letter-spacing:1.5px;">
+        <i class="bi bi-hospital-fill me-1 text-primary"></i> CuraNova Hospital
+      </p>
+      <h1 class="fw-bold booking-title" style="font-size:2rem;">
+        Book Your Appointment
+      </h1>
+      <p class="text-muted" style="font-size:.9rem;">
+        Schedule a consultation with our specialists in minutes.
+      </p>
+    </div>
+
+    <div class="row justify-content-center">
+      <div class="col-xl-10 col-lg-11">
+        <div class="card booking-card">
+          <div class="row g-0">
+
+            <!-- ═══════════════ LEFT SIDEBAR ═══════════════ -->
+            <div class="col-lg-4 booking-sidebar">
+              <div>
+                <div class="sidebar-brand-icon"><i class="bi bi-hospital-fill"></i></div>
+                <h2>CuraNova<br>Hospital</h2>
+                <p>Expert doctors, seamless scheduling, and quality healthcare — all in one place.</p>
+
+                <div class="info-pill"><i class="bi bi-shield-check-fill"></i> Secure &amp; Confidential</div>
+                <div class="info-pill"><i class="bi bi-lightning-charge-fill"></i> Instant Booking</div>
+                <div class="info-pill"><i class="bi bi-award-fill"></i> Verified Specialists</div>
+              </div>
+
+              <!-- Step tracker -->
+              <div>
+                <div class="step-track">
+                  <div class="step-dot active">1</div>
+                  <div class="step-line"></div>
+                  <div class="step-dot">2</div>
+                  <div class="step-line"></div>
+                  <div class="step-dot">3</div>
+                </div>
+                <div class="step-label">
+                  <span>Select</span><span>Confirm</span><span>Done ✓</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- ═══════════════ FORM PANEL ════════════════ -->
+            <div class="col-lg-8">
+              <div class="form-panel">
+
+                <!-- Patient strip -->
+                <div class="patient-strip">
+                  <i class="bi bi-person-badge-fill fs-5"></i>
+                  <span>
+                    Booking as: <strong>{{ patient.user.get_full_name|default:patient.user.username }}</strong>
+                    &nbsp;·&nbsp; Patient ID: <strong>{{ patient.patient_id }}</strong>
+                  </span>
+                </div>
+
+                <!-- Non-field errors -->
+                {% if form.non_field_errors %}
+                <div class="error-banner" role="alert">
+                  <i class="bi bi-exclamation-octagon-fill"></i>
+                  <div class="error-text">
+                    {% for e in form.non_field_errors %}{{ e }}{% endfor %}
+                  </div>
+                </div>
+                {% endif %}
+
+                <form method="POST" id="appointmentForm" novalidate>
+                  {% csrf_token %}
+
+                  <!-- Carry doctor_id through POST when pre-filled -->
+                  {% if doctor_id %}
+                  <input type="hidden" name="doctor_prefill" value="{{ doctor_id }}">
+                  {% endif %}
+
+                  <!-- Hidden input that holds selected time slot value -->
+                  <input type="hidden" name="time_slot" id="id_time_slot" value="{{ form.time_slot.value|default:'' }}">
+
+                  <!-- ═══ SECTION 1: Doctor ═══ -->
+                  <div class="form-section-title"><i class="bi bi-person-lines-fill me-1"></i> Doctor Selection</div>
+
+                  {% if prefilled_doctor %}
+                  <!-- Pre-filled doctor card -->
+                  <div class="doctor-badge">
+                    <a class="change-link" href="{% url 'hospital:book_appointment' %}">
+                      <i class="bi bi-arrow-left-short"></i> Change
+                    </a>
+                    <div class="doc-avatar"><i class="bi bi-person-fill"></i></div>
+                    <div>
+                      <p class="doc-name">Dr. {{ prefilled_doctor.name }}</p>
+                      <div class="doc-meta">
+                        <span class="doc-chip">{{ prefilled_doctor.department }}</span>
+                        <span class="doc-chip">{{ prefilled_doctor.specialization }}</span>
+                        <span class="doc-chip"><i class="bi bi-star-fill text-warning" style="font-size:.65rem;"></i> {{ prefilled_doctor.experience }} yrs exp.</span>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Pass pk to backend -->
+                  <input type="hidden" name="doctor" value="{{ prefilled_doctor.pk }}" id="id_doctor">
+
+                  {% else %}
+                  <!-- Department filter pills -->
+                  <div class="dept-filter-bar" id="deptFilterBar">
+                    <button type="button" class="dept-btn active" data-dept="">All Departments</button>
+                    {% for val, label in departments %}
+                    <button type="button" class="dept-btn" data-dept="{{ val }}">{{ label }}</button>
+                    {% endfor %}
+                  </div>
+
+                  <!-- Doctor dropdown -->
+                  <div class="mb-4">
+                    <label for="id_doctor" class="form-label">
+                      <i class="bi bi-person-lines-fill text-primary"></i>
+                      Consulting Doctor <span class="text-danger">*</span>
+                    </label>
+                    <select name="doctor" id="id_doctor"
+                            class="form-select {% if form.doctor.errors %}is-invalid{% elif form.is_bound and not form.doctor.errors %}is-valid{% endif %}">
+                      <option value="">── Select a Doctor ──</option>
+                      {% for doctor in form.doctor.field.queryset %}
+                      <option value="{{ doctor.pk }}"
+                              data-dept="{{ doctor.department }}"
+                              data-spec="{{ doctor.specialization }}"
+                              data-exp="{{ doctor.experience }}"
+                              data-fee="{{ doctor.consultation_fee }}"
+                              data-days="{{ doctor.available_days }}"
+                              {% if form.doctor.value == doctor.pk|stringformat:"s" %}selected{% endif %}>
+                        Dr. {{ doctor.name }} — {{ doctor.specialization }} ({{ doctor.department }})
+                      </option>
+                      {% endfor %}
+                    </select>
+                    {% if form.doctor.errors %}
+                    <div class="invalid-feedback d-block">
+                      <i class="bi bi-exclamation-circle me-1"></i>{{ form.doctor.errors|join:" " }}
+                    </div>
+                    {% endif %}
+
+                    <!-- Selected doctor info card (shown by JS) -->
+                    <div id="selectedDoctorInfo" class="doctor-badge mt-2" style="display:none!important;">
+                      <div class="doc-avatar"><i class="bi bi-person-fill"></i></div>
+                      <div>
+                        <p class="doc-name" id="sdName"></p>
+                        <div class="doc-meta">
+                          <span class="doc-chip" id="sdDept"></span>
+                          <span class="doc-chip" id="sdSpec"></span>
+                          <span class="doc-chip"><i class="bi bi-star-fill text-warning" style="font-size:.65rem;"></i> <span id="sdExp"></span> yrs exp.</span>
+                          <span class="doc-chip">₹<span id="sdFee"></span></span>
+                        </div>
+                        <p class="mb-0 mt-1 booking-avail-text" style="font-size:.76rem;">
+                          <i class="bi bi-calendar-week me-1"></i>Available: <span id="sdDays"></span>
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  {% endif %}
+
+                  <!-- ═══ SECTION 2: Date & Time ═══ -->
+                  <div class="form-section-title"><i class="bi bi-calendar3 me-1"></i> Date &amp; Time</div>
+
+                  <div class="row g-3 mb-3">
+                    <!-- Date picker -->
+                    <div class="col-sm-5">
+                      <label for="id_appointment_date" class="form-label">
+                        <i class="bi bi-calendar-event text-primary"></i>
+                        Appointment Date <span class="text-danger">*</span>
+                      </label>
+                      <input type="date" name="appointment_date" id="id_appointment_date"
+                             class="form-control {% if form.appointment_date.errors %}is-invalid{% elif form.is_bound and not form.appointment_date.errors %}is-valid{% endif %}"
+                             value="{{ form.appointment_date.value|default:'' }}">
+                      {% if form.appointment_date.errors %}
+                      <div class="invalid-feedback d-block">
+                        <i class="bi bi-exclamation-circle me-1"></i>{{ form.appointment_date.errors|join:" " }}
+                      </div>
+                      {% endif %}
+                    </div>
+
+                    <!-- Time slot (custom grid) -->
+                    <div class="col-sm-7">
+                      <label class="form-label">
+                        <i class="bi bi-clock text-primary"></i>
+                        Preferred Time Slot <span class="text-danger">*</span>
+                      </label>
+
+                      <!-- Loading indicator -->
+                      <div id="slotLoading" class="slot-loading" style="display:none;">
+                        <span class="spinner-border spinner-border-sm me-1"></span> Loading slots…
+                      </div>
+                      <div id="slotHint" class="slot-status-msg">
+                        <i class="bi bi-info-circle me-1"></i>Select a doctor &amp; date to see available slots.
+                      </div>
+
+                      <!-- Slot grid -->
+                      <div class="slot-grid" id="slotGrid"></div>
+
+                      <!-- Legend -->
+                      <div class="avail-legend">
+                        <span><span class="leg-dot leg-available"></span> Available</span>
+                        <span><span class="leg-dot leg-selected"></span> Selected</span>
+                        <span><span class="leg-dot leg-booked"></span> Taken</span>
+                      </div>
+
+                      {% if form.time_slot.errors %}
+                      <div class="text-danger small mt-1 fw-500">
+                        <i class="bi bi-exclamation-circle me-1"></i>{{ form.time_slot.errors|join:" " }}
+                      </div>
+                      {% endif %}
+                    </div>
+                  </div>
+
+                  <!-- ═══ SECTION 3: Reason ═══ -->
+                  <div class="form-section-title"><i class="bi bi-chat-left-text me-1"></i> Visit Details</div>
+
+                  <div class="mb-4">
+                    <label for="id_reason" class="form-label">
+                      <i class="bi bi-clipboard2-pulse text-primary"></i>
+                      Reason for Visit <span class="badge-opt">optional</span>
+                    </label>
+                    <textarea name="reason" id="id_reason" rows="3"
+                              class="form-control {% if form.reason.errors %}is-invalid{% endif %}"
+                              placeholder="Describe your symptoms or reason for visit…">{{ form.reason.value|default:'' }}</textarea>
+                    {% if form.reason.errors %}
+                    <div class="invalid-feedback d-block">{{ form.reason.errors|join:" " }}</div>
+                    {% endif %}
+                    <div class="form-text mt-1">This helps the doctor prepare for your visit.</div>
+                  </div>
+
+                  <!-- ═══ Submit ═══ -->
+                  <div class="d-grid">
+                    <button type="submit" class="btn btn-book" id="submitBtn">
+                      <i class="bi bi-calendar-check-fill me-2"></i>
+                      Confirm Appointment
+                    </button>
+                  </div>
+
+                  <p class="text-center text-muted mt-3" style="font-size:.78rem;">
+                    <i class="bi bi-lock-fill me-1"></i>
+                    Your data is encrypted and kept private.
+                  </p>
+
+                </form>
+
+              </div>
+            </div>
+            <!-- /form panel -->
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  "use strict";
+
+  /* ── Constants ──────────────────────────────────────── */
+  const AJAX_URL   = "{% url 'hospital:get_available_slots' %}";
+  const TODAY      = new Date().toISOString().split("T")[0];
+
+  /* ── Element refs ───────────────────────────────────── */
+  const doctorSel   = document.getElementById("id_doctor");
+  const dateInput   = document.getElementById("id_appointment_date");
+  const slotHidden  = document.getElementById("id_time_slot");
+  const slotGrid    = document.getElementById("slotGrid");
+  const slotLoading = document.getElementById("slotLoading");
+  const slotHint    = document.getElementById("slotHint");
+  const form        = document.getElementById("appointmentForm");
+  const submitBtn   = document.getElementById("submitBtn");
+
+  // Pre-filled doctor page has no doctorSel — guard everywhere
+  const hasDoctorSel = !!doctorSel;
+
+  /* ── Enforce min date ───────────────────────────────── */
+  if (dateInput) {
+    dateInput.min = TODAY;
+    // Restore submitted value after error
+    if (!dateInput.value) dateInput.value = "";
+  }
+
+  /* ══════════════════════════════════════════════════════
+     DEPARTMENT FILTER PILLS
+  ══════════════════════════════════════════════════════ */
+  const deptBar = document.getElementById("deptFilterBar");
+  if (deptBar && hasDoctorSel) {
+    deptBar.addEventListener("click", function (e) {
+      const btn = e.target.closest(".dept-btn");
+      if (!btn) return;
+
+      deptBar.querySelectorAll(".dept-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      const dept = btn.dataset.dept;
+
+      // Show/hide <option> elements
+      Array.from(doctorSel.options).forEach(opt => {
+        if (!opt.value) return; // keep placeholder
+        opt.hidden = dept ? opt.dataset.dept !== dept : false;
+      });
+
+      // If current selection is now hidden, reset it
+      const cur = doctorSel.options[doctorSel.selectedIndex];
+      if (cur && cur.hidden) {
+        doctorSel.value = "";
+        clearDoctorInfo();
+        clearSlots();
+      }
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════
+     DOCTOR INFO CARD (inline preview when doctor selected)
+  ══════════════════════════════════════════════════════ */
+  const sdCard = document.getElementById("selectedDoctorInfo");
+  const sdName = document.getElementById("sdName");
+  const sdDept = document.getElementById("sdDept");
+  const sdSpec = document.getElementById("sdSpec");
+  const sdExp  = document.getElementById("sdExp");
+  const sdFee  = document.getElementById("sdFee");
+  const sdDays = document.getElementById("sdDays");
+
+  function showDoctorInfo(opt) {
+    if (!sdCard) return;
+    sdName.textContent = "Dr. " + opt.text.split("—")[0].trim().replace(/^Dr\.\s*/i, "");
+    sdDept.textContent = opt.dataset.dept  || "";
+    sdSpec.textContent = opt.dataset.spec  || "";
+    sdExp.textContent  = opt.dataset.exp   || "";
+    sdFee.textContent  = opt.dataset.fee   || "";
+    sdDays.textContent = opt.dataset.days  || "—";
+    sdCard.style.display = "flex";
+  }
+
+  function clearDoctorInfo() {
+    if (sdCard) sdCard.style.display = "none";
+  }
+
+  if (hasDoctorSel && doctorSel.tagName === "SELECT") {
+    // On page load — if a value is already selected (after form error)
+    const initOpt = doctorSel.options[doctorSel.selectedIndex];
+    if (initOpt && initOpt.value) showDoctorInfo(initOpt);
+
+    doctorSel.addEventListener("change", function () {
+      clearSlots();
+      const opt = this.options[this.selectedIndex];
+      if (opt && opt.value) {
+        showDoctorInfo(opt);
+        fetchSlots();
+      } else {
+        clearDoctorInfo();
+      }
+    });
+  } else if (hasDoctorSel && doctorSel.tagName === "INPUT") {
+    // Hidden doctor input — fetch slots immediately if date is set
+    if (dateInput && dateInput.value) {
+      fetchSlots();
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════
+     DATE CHANGE
+  ══════════════════════════════════════════════════════ */
+  if (dateInput) {
+    dateInput.addEventListener("change", function () {
+      clearSlots();
+      fetchSlots();
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════
+     FETCH AVAILABLE SLOTS (AJAX)
+  ══════════════════════════════════════════════════════ */
+  function getDoctorId() {
+    // Pre-filled doctor uses a hidden input; otherwise use the select
+    const hidden = document.querySelector("input[name='doctor'][type='hidden']");
+    if (hidden) return hidden.value;
+    return hasDoctorSel ? doctorSel.value : "";
+  }
+
+  function fetchSlots() {
+    const docId = getDoctorId();
+    const date  = dateInput ? dateInput.value : "";
+    if (!docId || !date) return;
+
+    slotLoading.style.display = "block";
+    slotHint.style.display    = "none";
+    slotGrid.innerHTML        = "";
+
+    fetch(`${AJAX_URL}?doctor=${encodeURIComponent(docId)}&date=${encodeURIComponent(date)}`)
+      .then(r => r.json())
+      .then(data => {
+        slotLoading.style.display = "none";
+        renderSlots(data.all, data.booked);
+      })
+      .catch(() => {
+        slotLoading.style.display = "none";
+        slotHint.style.display    = "block";
+        slotHint.innerHTML = '<i class="bi bi-wifi-off me-1"></i> Could not load slots. Please try again.';
+      });
+  }
+
+  /* ══════════════════════════════════════════════════════
+     RENDER SLOT GRID
+  ══════════════════════════════════════════════════════ */
+  const PREV_SELECTED = "{{ form.time_slot.value|default:'' }}";  // restore after error
+
+  function renderSlots(allSlots, bookedSlots) {
+    slotGrid.innerHTML = "";
+    const available = allSlots.filter(s => !bookedSlots.includes(s[0]));
+
+    if (allSlots.length === 0) {
+      slotHint.style.display = "block";
+      slotHint.innerHTML = '<i class="bi bi-calendar-x me-1"></i> No slots found for this doctor.';
+      return;
+    }
+
+    slotHint.style.display = "none";
+
+    allSlots.forEach(([val, label]) => {
+      const isTaken = bookedSlots.includes(val);
+      const btn = document.createElement("button");
+      btn.type      = "button";
+      btn.className = "slot-btn" + (isTaken ? " booked" : "");
+      btn.dataset.val = val;
+      btn.innerHTML = `<i class="bi bi-clock me-1" style="font-size:.7rem;"></i>${label}`;
+      btn.disabled  = isTaken;
+
+      if (!isTaken) {
+        btn.addEventListener("click", function () {
+          selectSlot(val, btn);
+        });
+      }
+
+      // Restore previously submitted value after form error
+      if (val === PREV_SELECTED && !isTaken) {
+        btn.classList.add("selected");
+        slotHidden.value = val;
+      }
+
+      slotGrid.appendChild(btn);
+    });
+
+    // Summary message
+    slotHint.style.display = "block";
+    slotHint.innerHTML = `<i class="bi bi-check-circle text-success me-1"></i>
+      <strong>${available.length}</strong> slot${available.length !== 1 ? "s" : ""} available
+      out of ${allSlots.length}.`;
+  }
+
+  function selectSlot(val, btn) {
+    slotGrid.querySelectorAll(".slot-btn").forEach(b => b.classList.remove("selected"));
+    btn.classList.add("selected");
+    slotHidden.value = val;
+  }
+
+  function clearSlots() {
+    slotGrid.innerHTML   = "";
+    slotHidden.value     = "";
+    slotHint.style.display = "block";
+    slotHint.innerHTML   = '<i class="bi bi-info-circle me-1"></i>Select a doctor &amp; date to see available slots.';
+  }
+
+  /* ══════════════════════════════════════════════════════
+     ON PAGE LOAD — If form was submitted with errors,
+     re-fetch slots so user can see which are taken.
+  ══════════════════════════════════════════════════════ */
+  const IS_BOUND = {{ form.is_bound|yesno:"true,false" }};
+  if (IS_BOUND && getDoctorId() && dateInput && dateInput.value) {
+    fetchSlots();
+  }
+
+  /* ══════════════════════════════════════════════════════
+     FORM SUBMIT VALIDATION
+  ══════════════════════════════════════════════════════ */
+  if (form) {
+    form.addEventListener("submit", function (e) {
+      let valid = true;
+
+      // Must have a slot selected
+      if (!slotHidden.value) {
+        e.preventDefault();
+        const errEl = document.createElement("p");
+        errEl.className = "text-danger small fw-semibold mt-1";
+        errEl.id = "slotClientErr";
+        errEl.innerHTML = '<i class="bi bi-exclamation-circle me-1"></i>Please select a time slot.';
+        const existing = document.getElementById("slotClientErr");
+        if (existing) existing.remove();
+        slotGrid.parentNode.insertBefore(errEl, slotGrid.nextSibling);
+        valid = false;
+      }
+
+      if (valid) {
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Booking…';
+        submitBtn.disabled  = true;
+      }
+    });
+  }
+
+})();
+</script>
+{% endblock %}

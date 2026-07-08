@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Patient Dashboard | CuraNova Hospital
+{% endblock %}
+
+{% block content %}
+
+<section class="py-5 bg-light" style="min-height: calc(100vh - 120px);">
+
+    <div class="container">
+
+        <!-- Dashboard Header -->
+        <div class="d-flex justify-content-between align-items-center mb-5 flex-wrap gap-3">
+            <div>
+                <h1 class="fw-bold mb-0">Patient Dashboard</h1>
+                <p class="text-muted mb-0">Manage your appointment bookings and medical records</p>
+            </div>
+            <div>
+                <a href="{% url 'hospital:book_appointment' %}" class="btn btn-primary px-4 py-2 rounded-3 shadow-sm">
+                    <i class="bi bi-calendar-plus me-1"></i> Book New Appointment
+                </a>
+            </div>
+        </div>
+
+        <!-- Stat Cards Row -->
+        <div class="row g-4 mb-5">
+            <!-- Patient ID Card -->
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100 p-3 text-center">
+                    <i class="bi bi-person-badge text-primary fs-3 mb-2"></i>
+                    <h6 class="text-muted small fw-semibold text-uppercase mb-1">Patient ID</h6>
+                    <h5 class="fw-bold text-dark mb-0">{{ patient.patient_id }}</h5>
+                </div>
+            </div>
+            <!-- Upcoming Count -->
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100 p-3 text-center">
+                    <i class="bi bi-calendar-event text-warning fs-3 mb-2"></i>
+                    <h6 class="text-muted small fw-semibold text-uppercase mb-1">Upcoming</h6>
+                    <h4 class="fw-bold text-dark mb-0">{{ upcoming_count }}</h4>
+                </div>
+            </div>
+            <!-- Completed Count -->
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100 p-3 text-center">
+                    <i class="bi bi-check-circle text-success fs-3 mb-2"></i>
+                    <h6 class="text-muted small fw-semibold text-uppercase mb-1">Completed</h6>
+                    <h4 class="fw-bold text-dark mb-0">{{ completed_count }}</h4>
+                </div>
+            </div>
+            <!-- Cancelled Count -->
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100 p-3 text-center">
+                    <i class="bi bi-x-circle text-danger fs-3 mb-2"></i>
+                    <h6 class="text-muted small fw-semibold text-uppercase mb-1">Cancelled</h6>
+                    <h4 class="fw-bold text-dark mb-0">{{ cancelled_count }}</h4>
+                </div>
+            </div>
+            <!-- Reports Count -->
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <a href="{% url 'hospital:medical_reports' %}" class="text-decoration-none h-100 d-block">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 p-3 text-center">
+                        <i class="bi bi-file-earmark-medical text-info fs-3 mb-2"></i>
+                        <h6 class="text-muted small fw-semibold text-uppercase mb-1">Reports</h6>
+                        <h4 class="fw-bold text-dark mb-0">{{ reports_count }}</h4>
+                    </div>
+                </a>
+            </div>
+            <!-- Recent Doctor -->
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100 p-3 text-center">
+                    <i class="bi bi-heart-pulse text-danger fs-3 mb-2"></i>
+                    <h6 class="text-muted small fw-semibold text-uppercase mb-1">Recent Doctor</h6>
+                    <h6 class="fw-bold text-dark mb-0 truncate-text" title="{{ recent_doctor }}">{{ recent_doctor }}</h6>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Side: Appointments List Table -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h4 class="fw-bold mb-4">My Appointments</h4>
+                    
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="py-3 px-3">Appt ID</th>
+                                    <th class="py-3">Doctor</th>
+                                    <th class="py-3">Department</th>
+                                    <th class="py-3">Date</th>
+                                    <th class="py-3">Time</th>
+                                    <th class="py-3">Status</th>
+                                    <th class="py-3">Report</th>
+                                    <th class="py-3 text-end px-3">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appt in appointments %}
+                                <tr>
+                                    <!-- Appt ID -->
+                                    <td class="py-3 px-3 fw-semibold text-muted">
+                                        #{{ appt.id|stringformat:"06d" }}
+                                    </td>
+                                    <!-- Doctor -->
+                                    <td class="py-3 font-semibold text-dark">
+                                        Dr. {{ appt.doctor.name }}
+                                    </td>
+                                    <!-- Department -->
+                                    <td class="py-3">
+                                        {{ appt.doctor.department }}
+                                    </td>
+                                    <!-- Date -->
+                                    <td class="py-3 text-muted">
+                                        {{ appt.appointment_date|date:"d M Y" }}
+                                    </td>
+                                    <!-- Time -->
+                                    <td class="py-3 text-muted">
+                                        {{ appt.get_time_slot_display }}
+                                    </td>
+                                    <!-- Status -->
+                                    <td class="py-3">
+                                        {% if appt.status == "Pending" %}
+                                            <span class="badge bg-warning-subtle text-warning border border-warning px-2.5 py-1.5 rounded-pill">Pending</span>
+                                        {% elif appt.status == "Confirmed" %}
+                                            <span class="badge bg-primary-subtle text-primary border border-primary px-2.5 py-1.5 rounded-pill">Confirmed</span>
+                                        {% elif appt.status == "Completed" %}
+                                            <span class="badge bg-success-subtle text-success border border-success px-2.5 py-1.5 rounded-pill">Completed</span>
+                                        {% else %}
+                                            <span class="badge bg-danger-subtle text-danger border border-danger px-2.5 py-1.5 rounded-pill">Cancelled</span>
+                                        {% endif %}
+                                    </td>
+                                    <!-- Report Column -->
+                                    <td class="py-3">
+                                        {% if appt.status == "Completed" %}
+                                            {% if appt.medical_report %}
+                                                <div class="d-flex flex-column gap-1">
+                                                    <a href="{% url 'hospital:download_report_pdf' appt.medical_report.pk %}" class="btn btn-sm btn-outline-success py-1 px-2.5 rounded-3 fw-semibold">
+                                                        <i class="bi bi-download me-1"></i> Download
+                                                    </a>
+                                                    <a href="{% url 'hospital:report_detail' appt.medical_report.pk %}" class="btn btn-sm btn-link py-0 px-0 fw-semibold text-decoration-none" style="font-size: 0.78rem;">
+                                                        <i class="bi bi-eye"></i> View Report
+                                                    </a>
+                                                </div>
+                                            {% else %}
+                                                <span class="text-muted small italic">Report Pending</span>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="text-muted small">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <!-- Actions Column -->
+                                    <td class="py-3 text-end px-3">
+                                        <a href="{% url 'hospital:appointment_success' appt.pk %}" class="btn btn-sm btn-light border py-1 px-2.5 rounded-3 fw-semibold">
+                                            View details
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="8" class="text-center py-5 text-muted">
+                                        <i class="bi bi-calendar-x display-6 mb-3 d-block text-muted"></i>
+                                        <h5>No appointments found</h5>
+                                        <p class="small mb-0">Get started by booking your first hospital visit</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Patient Profile Sidebar -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                        <h4 class="fw-bold mb-0">Patient Profile</h4>
+                        <a href="{% url 'hospital:profile_view' %}" class="btn btn-sm btn-outline-primary rounded-3 px-3 py-1.5 fw-semibold">
+                            <i class="bi bi-pencil-square me-1"></i> Edit Profile
+                        </a>
+                    </div>
+                    
+                    <div class="text-center mb-4">
+                        <div class="d-inline-flex align-items-center justify-content-center bg-primary-subtle text-primary rounded-circle" style="width: 80px; height: 80px; font-size: 2.2rem;">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                        <h5 class="fw-bold mt-3 mb-0">{{ patient.user.get_full_name|default:patient.user.username }}</h5>
+                        <p class="text-muted small mb-0">Registered Patient</p>
+                    </div>
+
+                    <div class="list-group list-group-flush">
+                        <!-- Patient ID -->
+                        <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                            <span class="text-muted"><i class="bi bi-person-badge me-2 text-primary"></i> Patient ID</span>
+                            <span class="fw-bold">{{ patient.patient_id }}</span>
+                        </div>
+                        <!-- Email -->
+                        <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                            <span class="text-muted"><i class="bi bi-envelope me-2 text-primary"></i> Email</span>
+                            <span class="fw-semibold text-wrap text-end" style="max-width: 60%;">{{ patient.user.email }}</span>
+                        </div>
+                        <!-- Phone -->
+                        <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                            <span class="text-muted"><i class="bi bi-phone me-2 text-primary"></i> Phone</span>
+                            <span class="fw-semibold">{{ patient.phone|default:"N/A" }}</span>
+                        </div>
+                        <!-- Age -->
+                        <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                            <span class="text-muted"><i class="bi bi-calendar-event me-2 text-primary"></i> Age</span>
+                            <span class="fw-semibold">{{ patient.age|default:"N/A" }}</span>
+                        </div>
+                        <!-- Gender -->
+                        <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                            <span class="text-muted"><i class="bi bi-gender-ambiguous me-2 text-primary"></i> Gender</span>
+                            <span class="fw-semibold">{{ patient.gender|default:"N/A" }}</span>
+                        </div>
+                        <!-- Address -->
+                        <div class="list-group-item d-flex flex-column align-items-start px-0 py-3 border-0">
+                            <span class="text-muted mb-2"><i class="bi bi-geo-alt me-2 text-primary"></i> Address</span>
+                            <span class="fw-semibold text-muted small">{{ patient.address|default:"N/A" }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

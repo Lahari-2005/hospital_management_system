@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Edit Profile | CuraNova Hospital
+{% endblock %}
+
+{% block content %}
+
+<section class="py-5 bg-light" style="min-height: calc(100vh - 120px);">
+
+    <div class="container">
+
+        <div class="row justify-content-center">
+
+            <div class="col-lg-8 col-xl-7">
+
+                <!-- Navigation Back to Dashboard -->
+                <div class="mb-4">
+                    <a href="{% url 'hospital:dashboard' %}" class="text-decoration-none fw-semibold">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+                    </a>
+                </div>
+
+                <!-- Profile Editing Card -->
+                <div class="card shadow border-0 rounded-4">
+
+                    <div class="card-body p-5">
+
+                        <div class="text-center mb-4">
+                            <div class="d-inline-flex align-items-center justify-content-center bg-primary-subtle text-primary rounded-circle mb-3" style="width: 70px; height: 70px; font-size: 1.8rem;">
+                                <i class="bi bi-person-gear"></i>
+                            </div>
+                            <h2 class="fw-bold">Update Profile</h2>
+                            <p class="text-muted">Keep your account details up to date</p>
+                        </div>
+
+                        <form method="POST" novalidate>
+
+                            {% csrf_token %}
+
+                            <h5 class="fw-bold border-bottom pb-2 mb-3 text-primary">Account Details</h5>
+
+                            <!-- User forms errors -->
+                            {% if user_form.errors or patient_form.errors %}
+                            <div class="alert alert-danger rounded-3">
+                                <i class="bi bi-exclamation-octagon me-2"></i>Please correct the errors below before submitting.
+                            </div>
+                            {% endif %}
+
+                            <!-- User fields -->
+                            <div class="row g-3 mb-4">
+                                <!-- First Name -->
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">First Name</label>
+                                    {{ user_form.first_name }}
+                                    {% if user_form.first_name.errors %}
+                                    <div class="text-danger small mt-1">{{ user_form.first_name.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                <!-- Last Name -->
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Last Name</label>
+                                    {{ user_form.last_name }}
+                                    {% if user_form.last_name.errors %}
+                                    <div class="text-danger small mt-1">{{ user_form.last_name.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                <!-- Email Address -->
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">Email Address</label>
+                                    {{ user_form.email }}
+                                    {% if user_form.email.errors %}
+                                    <div class="text-danger small mt-1">{{ user_form.email.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <h5 class="fw-bold border-bottom pb-2 mb-3 text-primary">Patient Profile</h5>
+
+                            <!-- Patient fields -->
+                            <div class="row g-3 mb-4">
+                                <!-- Patient ID (read-only info) -->
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold text-muted">Patient ID (Not Editable)</label>
+                                    <input type="text" class="form-control bg-light" value="{{ patient.patient_id }}" disabled>
+                                </div>
+                                <!-- Phone -->
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Phone Number</label>
+                                    {{ patient_form.phone }}
+                                    {% if patient_form.phone.errors %}
+                                    <div class="text-danger small mt-1">{{ patient_form.phone.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                <!-- Age -->
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Age</label>
+                                    {{ patient_form.age }}
+                                    {% if patient_form.age.errors %}
+                                    <div class="text-danger small mt-1">{{ patient_form.age.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                <!-- Gender -->
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">Gender</label>
+                                    {{ patient_form.gender }}
+                                    {% if patient_form.gender.errors %}
+                                    <div class="text-danger small mt-1">{{ patient_form.gender.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                <!-- Address -->
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">Address</label>
+                                    {{ patient_form.address }}
+                                    {% if patient_form.address.errors %}
+                                    <div class="text-danger small mt-1">{{ patient_form.address.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Buttons -->
+                            <div class="d-flex gap-3">
+                                <button type="submit" class="btn btn-primary px-4 py-2.5 rounded-3 fw-bold flex-grow-1">
+                                    <i class="bi bi-check-circle me-1"></i> Save Changes
+                                </button>
+                                <a href="{% url 'hospital:dashboard' %}" class="btn btn-outline-secondary px-4 py-2.5 rounded-3 fw-semibold flex-grow-1 text-center">
+                                    Cancel
+                                </a>
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,3 @@
+# media/.gitkeep
+# This file ensures the media/ directory is tracked by Git.
+# Uploaded user files will be stored here at runtime.

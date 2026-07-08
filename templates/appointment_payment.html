@@ -1,0 +1,636 @@
+{% extends "base.html" %}
+
+{% block title %}Simulated Checkout | CuraNova Hospital{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── Page Layout ──────────────────────────────────────── */
+  .payment-section {
+    background: linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%);
+    min-height: calc(100vh - 76px);
+    padding: 50px 0 80px;
+  }
+
+  /* ── Payment Card ─────────────────────────────────────── */
+  .payment-card {
+    border: none;
+    border-radius: 22px;
+    box-shadow: 0 16px 56px rgba(13, 110, 253, 0.08);
+    overflow: hidden;
+    background: #fff;
+  }
+
+  .payment-header {
+    background: linear-gradient(135deg, #0d6efd 0%, #0843c4 100%);
+    color: #fff;
+    padding: 32px 40px;
+  }
+
+  .payment-body {
+    padding: 40px;
+  }
+
+  /* ── Info Strips & Summaries ──────────────────────────── */
+  .info-group {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+
+  .info-title {
+    font-size: .75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #64748b;
+    border-bottom: 1.5px solid #cbd5e1;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+  }
+
+  /* ── Receipt Tables ───────────────────────────────────── */
+  .receipt-table {
+    width: 100%;
+    margin-bottom: 0;
+  }
+
+  .receipt-table td {
+    padding: 8px 0;
+    border: none;
+    font-size: 0.92rem;
+    color: #475569;
+  }
+
+  .receipt-table tr.total-row td {
+    border-top: 1.5px dashed #cbd5e1;
+    padding-top: 12px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #1e293b;
+  }
+
+  /* ── Payment Options ──────────────────────────────────── */
+  .pay-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 2.0px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+  }
+
+  .pay-option:hover {
+    border-color: #0d6efd;
+    background: #f0f7ff;
+  }
+
+  .pay-option input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #0d6efd;
+    margin: 0;
+  }
+
+  .pay-option label {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #334155;
+    margin: 0;
+    cursor: pointer;
+    flex-grow: 1;
+  }
+
+  .pay-option i {
+    font-size: 1.25rem;
+    color: #475569;
+  }
+
+  .pay-option input[type="radio"]:checked + label {
+    color: #0d6efd;
+  }
+
+  .pay-option.selected {
+    border-color: #0d6efd;
+    background: #eff6ff;
+  }
+
+  .pay-option.selected i {
+    color: #0d6efd;
+  }
+
+  /* ── QR Code Box ──────────────────────────────────────── */
+  .qr-container {
+    display: none;
+    text-align: center;
+    background: #f8fafc;
+    border: 1.5px dashed #bfdbfe;
+    border-radius: 16px;
+    padding: 24px;
+    margin-top: 16px;
+    animation: fadeIn 0.3s ease both;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .qr-box {
+    width: 140px;
+    height: 140px;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    background: #fff;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .qr-box i {
+    font-size: 5rem;
+    color: #1e293b;
+  }
+
+  .qr-text {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #dc3545;
+    margin: 0;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── Checkout Button ──────────────────────────────────── */
+  .btn-pay {
+    border: none;
+    border-radius: 13px;
+    padding: 14px 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #198754 0%, #157347 100%);
+    box-shadow: 0 4px 18px rgba(25, 135, 84, 0.25);
+    color: #fff;
+    transition: all 0.2s ease;
+    width: 100%;
+    margin-top: 16px;
+  }
+
+  .btn-pay:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(25, 135, 84, 0.35);
+    color: #fff;
+  }
+
+  .btn-pay:active {
+    transform: translateY(0);
+  }
+
+  /* ── Overlay Animation ────────────────────────────────── */
+  .payment-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(15, 23, 42, 0.9);
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(8px);
+  }
+
+  .overlay-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 40px;
+    width: 90%;
+    max-width: 440px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    animation: scaleUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes scaleUp {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .spinner-ring {
+    width: 65px;
+    height: 65px;
+    border: 5px solid #e2e8f0;
+    border-top: 5px solid #0d6efd;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  .success-checkmark {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: #d1e7dd;
+    color: #0f5132;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    margin: 0 auto 20px;
+    animation: check-pulse 0.5s ease both;
+  }
+
+  @keyframes check-pulse {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .overlay-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 8px;
+  }
+
+  .overlay-desc {
+    font-size: 0.9rem;
+    color: #64748b;
+    margin-bottom: 0;
+  }
+
+  .txn-highlight {
+    background: #f1f5f9;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: monospace;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0f5132;
+    margin-top: 12px;
+    display: inline-block;
+  }
+
+  /* ── Dark Mode Overrides ─────────────────────────────── */
+  [data-bs-theme="dark"] .payment-section {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  }
+
+  [data-bs-theme="dark"] .payment-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+  }
+
+  [data-bs-theme="dark"] .info-group {
+    background: #151f32;
+    border-color: #334155;
+  }
+
+  [data-bs-theme="dark"] .info-title {
+    color: #94a3b8;
+    border-bottom-color: #334155;
+  }
+
+  [data-bs-theme="dark"] .receipt-table td {
+    color: #cbd5e1;
+  }
+
+  [data-bs-theme="dark"] .receipt-table tr.total-row td {
+    border-top-color: #334155;
+    color: #f1f5f9;
+  }
+
+  [data-bs-theme="dark"] .pay-option {
+    border-color: #334155;
+    background: transparent;
+  }
+
+  [data-bs-theme="dark"] .pay-option:hover {
+    border-color: #3b82f6;
+    background: rgba(13, 110, 253, 0.1);
+  }
+
+  [data-bs-theme="dark"] .pay-option label {
+    color: #cbd5e1;
+  }
+
+  [data-bs-theme="dark"] .pay-option i {
+    color: #94a3b8;
+  }
+
+  [data-bs-theme="dark"] .pay-option.selected {
+    border-color: #0d6efd;
+    background: rgba(13, 110, 253, 0.15);
+  }
+
+  [data-bs-theme="dark"] .pay-option.selected label {
+    color: #3b82f6;
+  }
+
+  [data-bs-theme="dark"] .qr-container {
+    background: #151f32;
+    border-color: #1e3a8a;
+  }
+
+  [data-bs-theme="dark"] .qr-box {
+    border-color: #334155;
+    background: #fff;
+  }
+
+  [data-bs-theme="dark"] .qr-text {
+    color: #f87171;
+  }
+
+  [data-bs-theme="dark"] .overlay-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+  }
+
+  [data-bs-theme="dark"] .overlay-title {
+    color: #f1f5f9;
+  }
+
+  [data-bs-theme="dark"] .overlay-desc {
+    color: #94a3b8;
+  }
+
+  [data-bs-theme="dark"] .txn-highlight {
+    background: #111827;
+    color: #4ade80;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="payment-section">
+  <div class="container">
+
+    <!-- Page Title -->
+    <div class="text-center mb-5">
+      <p class="mb-1 text-uppercase fw-bold text-primary" style="font-size:.78rem; letter-spacing:1.5px;">
+        <i class="bi bi-shield-lock-fill me-1"></i> Secure Simulated Checkout
+      </p>
+      <h2 class="fw-bold text-dark" style="font-size:2rem;">
+        Complete Your Booking Payment
+      </h2>
+      <p class="text-muted" style="font-size:.9rem;">
+        CuraNova Portal supports instant secure checkouts using multiple local payment options.
+      </p>
+    </div>
+
+    <div class="row justify-content-center">
+      <div class="col-xl-9 col-lg-10">
+        <div class="card payment-card">
+          
+          <div class="payment-header">
+            <div class="row align-items-center">
+              <div class="col-sm-8">
+                <h4 class="fw-bold mb-1"><i class="bi bi-wallet2 me-2"></i>Payment Gateway Summary</h4>
+                <p class="mb-0 text-white-50 small">Verify appointment billing breakdown before finalizing the transaction.</p>
+              </div>
+              <div class="col-sm-4 text-sm-end mt-3 mt-sm-0">
+                <span class="badge bg-success px-3 py-2 fs-6 rounded-pill"><i class="bi bi-clock-history me-1"></i> Pending Payment</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="payment-body">
+            <form method="POST" id="checkoutForm">
+              {% csrf_token %}
+              
+              <!-- Hidden fields for simulated values -->
+              <input type="hidden" name="transaction_id" id="hiddenTxnId">
+
+              <div class="row g-4">
+                
+                <!-- Left Column: Summaries -->
+                <div class="col-md-6">
+                  
+                  <!-- Appointment Meta Summary -->
+                  <div class="info-group">
+                    <h5 class="info-title"><i class="bi bi-calendar3-fill me-1"></i> Consultation Summary</h5>
+                    <table class="receipt-table">
+                      <tr>
+                        <td class="fw-semibold">Doctor Name:</td>
+                        <td class="text-end">Dr. {{ appointment.doctor.name }}</td>
+                      </tr>
+                      <tr>
+                        <td class="fw-semibold">Department:</td>
+                        <td class="text-end">{{ appointment.doctor.department }}</td>
+                      </tr>
+                      <tr>
+                        <td class="fw-semibold">Specialization:</td>
+                        <td class="text-end">{{ appointment.doctor.specialization }}</td>
+                      </tr>
+                      <tr>
+                        <td class="fw-semibold">Schedule Date:</td>
+                        <td class="text-end">{{ appointment.appointment_date|date:"l, d F Y" }}</td>
+                      </tr>
+                      <tr>
+                        <td class="fw-semibold">Preferred Time:</td>
+                        <td class="text-end">{{ appointment.get_time_slot_display }}</td>
+                      </tr>
+                    </table>
+                  </div>
+
+                  <!-- Invoice Calculations -->
+                  <div class="info-group">
+                    <h5 class="info-title"><i class="bi bi-receipt-cutoff me-1"></i> Fee &amp; Tax Breakdown</h5>
+                    <table class="receipt-table">
+                      <tr>
+                        <td>Consultation Fee:</td>
+                        <td class="text-end">₹{{ fee }}</td>
+                      </tr>
+                      <tr>
+                        <td>GST (5%):</td>
+                        <td class="text-end">₹{{ gst }}</td>
+                      </tr>
+                      <tr class="total-row">
+                        <td>Total Amount:</td>
+                        <td class="text-end text-primary">₹{{ total }}</td>
+                      </tr>
+                    </table>
+                  </div>
+
+                </div>
+
+                <!-- Right Column: Methods selection -->
+                <div class="col-md-6">
+                  <h5 class="info-title"><i class="bi bi-credit-card-2-front-fill me-1"></i> Select Payment Method</h5>
+
+                  <!-- UPI -->
+                  <div class="pay-option selected" data-method="UPI">
+                    <input type="radio" name="payment_method" id="methodUPI" value="UPI" checked>
+                    <label for="methodUPI">UPI (Unified Payments Interface)</label>
+                    <i class="bi bi-qr-code-scan"></i>
+                  </div>
+
+                  <!-- Credit Card -->
+                  <div class="pay-option" data-method="Credit Card">
+                    <input type="radio" name="payment_method" id="methodCC" value="Credit Card">
+                    <label for="methodCC">Credit Card</label>
+                    <i class="bi bi-credit-card-fill"></i>
+                  </div>
+
+                  <!-- Debit Card -->
+                  <div class="pay-option" data-method="Debit Card">
+                    <input type="radio" name="payment_method" id="methodDC" value="Debit Card">
+                    <label for="methodDC">Debit Card</label>
+                    <i class="bi bi-credit-card"></i>
+                  </div>
+
+                  <!-- Net Banking -->
+                  <div class="pay-option" data-method="Net Banking">
+                    <input type="radio" name="payment_method" id="methodNB" value="Net Banking">
+                    <label for="methodNB">Net Banking</label>
+                    <i class="bi bi-bank2"></i>
+                  </div>
+
+                  <!-- Cash at Hospital -->
+                  <div class="pay-option" data-method="Cash at Hospital">
+                    <input type="radio" name="payment_method" id="methodCash" value="Cash at Hospital">
+                    <label for="methodCash">Cash at Hospital</label>
+                    <i class="bi bi-cash-stack"></i>
+                  </div>
+
+                  <!-- QR Toggle Container -->
+                  <div class="qr-container" id="qrContainer" style="display: block;">
+                    <div class="qr-box">
+                      <i class="bi bi-qr-code"></i>
+                    </div>
+                    <p class="qr-text"><i class="bi bi-exclamation-triangle-fill me-1"></i> Demo QR Code - For Academic Project Only</p>
+                  </div>
+
+                </div>
+
+              </div>
+
+              <!-- Submit button -->
+              <div class="d-grid mt-4">
+                <button type="submit" class="btn btn-pay" id="payBtn">
+                  <i class="bi bi-lock-fill me-2"></i> Pay Now (₹{{ total }})
+                </button>
+              </div>
+
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= ANIMATED OVERLAY ================= -->
+<div class="payment-overlay" id="paymentOverlay">
+  <div class="overlay-card">
+    <!-- Spinner Ring -->
+    <div class="spinner-ring" id="overlaySpinner"></div>
+    
+    <!-- Success Icon -->
+    <div class="success-checkmark" id="overlaySuccess">
+      <i class="bi bi-check-lg"></i>
+    </div>
+    
+    <!-- Overlay Messages -->
+    <h4 class="overlay-title" id="overlayTitle">Processing Payment...</h4>
+    <p class="overlay-desc" id="overlayDesc">Connecting securely to simulated bank gateway. Do not reload.</p>
+    
+    <!-- Dynamic Transaction Display -->
+    <div id="txnContainer" style="display: none;">
+      <div class="txn-highlight" id="overlayTxn">TXN123456789</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+  "use strict";
+
+  const form           = document.getElementById("checkoutForm");
+  const payBtn         = document.getElementById("payBtn");
+  const options        = document.querySelectorAll(".pay-option");
+  const qrContainer    = document.getElementById("qrContainer");
+  const paymentOverlay = document.getElementById("paymentOverlay");
+  
+  const overlaySpinner = document.getElementById("overlaySpinner");
+  const overlaySuccess = document.getElementById("overlaySuccess");
+  const overlayTitle   = document.getElementById("overlayTitle");
+  const overlayDesc    = document.getElementById("overlayDesc");
+  const txnContainer   = document.getElementById("txnContainer");
+  const overlayTxn     = document.getElementById("overlayTxn");
+  const hiddenTxnId    = document.getElementById("hiddenTxnId");
+
+  /* ── Radio option cards activation ────────────────────── */
+  options.forEach(opt => {
+    opt.addEventListener("click", function() {
+      // Uncheck all, check this radio
+      options.forEach(o => o.classList.remove("selected"));
+      this.classList.add("selected");
+      const radio = this.querySelector('input[type="radio"]');
+      radio.checked = true;
+
+      // Handle QR container visibility
+      if (this.dataset.method === "UPI") {
+        qrContainer.style.display = "block";
+      } else {
+        qrContainer.style.display = "none";
+      }
+    });
+  });
+
+  /* ── Intercept checkout submit for animation ──────────── */
+  form.addEventListener("submit", function(e) {
+    e.preventDefault();
+    
+    // Disable pay button
+    payBtn.disabled = true;
+    
+    // Generate Fake Transaction ID: TXN + YYYYMMDD + 6 random numbers
+    const now = new Date();
+    const datePart = now.getFullYear().toString() + 
+                     (now.getMonth() + 1).toString().padStart(2, '0') + 
+                     now.getDate().toString().padStart(2, '0');
+    const randomPart = Math.floor(100000 + Math.random() * 900000).toString();
+    const generatedTxn = "TXN" + datePart + randomPart;
+
+    // Set hidden field value
+    hiddenTxnId.value = generatedTxn;
+    overlayTxn.textContent = generatedTxn;
+
+    // 1. Show processing payment animation
+    paymentOverlay.style.display = "flex";
+
+    // 2. Wait 2 seconds, then show checkmark and transaction code
+    setTimeout(() => {
+      overlaySpinner.style.display = "none";
+      overlaySuccess.style.display = "flex";
+      overlayTitle.textContent = "✔ Payment Successful";
+      overlayDesc.textContent = "Transaction completed. Thank you for your payment!";
+      txnContainer.style.display = "block";
+
+      // 3. Wait 1 more second, then submit the form to proceed
+      setTimeout(() => {
+        form.submit();
+      }, 1200);
+
+    }, 2000);
+  });
+
+})();
+</script>
+{% endblock %}
