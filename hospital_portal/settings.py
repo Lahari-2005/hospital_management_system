@@ -11,7 +11,9 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 from pathlib import Path
-
+import os
+# pyrefly: ignore [missing-import]
+import dj_database_url
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -20,14 +22,20 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-80@iic-^+4zb5o+oq=j5x0kfhq8pbtz@+p@k)=$@tf5t!8+(j&'
-
+SECRET_KEY = os.environ.get(
+    "SECRET_KEY",
+    "django-insecure-80@iic-^+4zb5o+oq=j5x0kfhq8pbtz@+p@k)=$@tf5t!8+(j&"
+)
 # SECURITY WARNING: don't run with debug turned on in production!
-import os
 
-DEBUG = os.environ.get("RENDER", "False") == "False"
 
-ALLOWED_HOSTS = ['*']
+DEBUG = os.environ.get("DEBUG", "False") == "True"
+
+ALLOWED_HOSTS = [
+    "127.0.0.1",
+    "localhost",
+    ".onrender.com",
+]
 
 
 # Application definition
@@ -78,11 +86,12 @@ WSGI_APPLICATION = 'hospital_portal.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
+
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    "default": dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600,
+    )
 }
 
 
@@ -142,4 +151,4 @@ AUTHENTICATION_BACKENDS = [
     'hospital.authentication.PatientIDBackend',
     'django.contrib.auth.backends.ModelBackend',
 ]
-
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
