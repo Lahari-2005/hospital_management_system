@@ -38,12 +38,14 @@ section {
    ───────────────────────────────────────────────────────────── */
 
 [data-bs-theme="dark"] body {
-  background-color: #0f172a !important; /* deep slate blue */
+  background-color: #0f172a !important;
+  /* deep slate blue */
   color: #f1f5f9;
 }
 
 [data-bs-theme="dark"] .bg-light {
-  background-color: #1e293b !important; /* slate card bg */
+  background-color: #1e293b !important;
+  /* slate card bg */
   color: #f1f5f9 !important;
 }
 
@@ -63,20 +65,20 @@ section {
   border-color: #334155 !important;
 }
 
-[data-bs-theme="dark"] .table td, 
+[data-bs-theme="dark"] .table td,
 [data-bs-theme="dark"] .table th {
   border-color: #334155 !important;
   color: #cbd5e1 !important;
 }
 
-[data-bs-theme="dark"] .form-control, 
+[data-bs-theme="dark"] .form-control,
 [data-bs-theme="dark"] .form-select {
   background-color: #1e293b !important;
   color: #f1f5f9 !important;
   border-color: #334155 !important;
 }
 
-[data-bs-theme="dark"] .form-control:focus, 
+[data-bs-theme="dark"] .form-control:focus,
 [data-bs-theme="dark"] .form-select:focus {
   background-color: #1e293b !important;
   color: #f1f5f9 !important;

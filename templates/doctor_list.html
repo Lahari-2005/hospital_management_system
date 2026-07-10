@@ -58,9 +58,9 @@ Doctors | CuraNova Hospital
 
                 <div class="card h-100 shadow border-0">
 
-                    {% if doctor.profile_photo %}
+                    {% if doctor.image_name %}
 
-                    <img src="{{ doctor.profile_photo.url }}" class="card-img-top"
+                    <img src="{% static 'images/'|add:doctor.image_name %}" class="card-img-top"
                         style="height:280px; object-fit:cover;" alt="{{ doctor.name }}">
 
                     {% else %}
@@ -69,7 +69,6 @@ Doctors | CuraNova Hospital
                         style="height:280px; object-fit:cover;" alt="Doctor">
 
                     {% endif %}
-
                     <div class="card-body">
 
                         <h4 class="fw-bold">
@@ -95,7 +94,7 @@ Doctors | CuraNova Hospital
                         </p>
 
                         <a href="{% url 'hospital:book_appointment' %}?doctor={{ doctor.pk }}"
-                           class="btn btn-primary w-100">
+                            class="btn btn-primary w-100">
                             <i class="bi bi-calendar-check me-1"></i> Book Appointment
                         </a>
 

@@ -181,9 +181,33 @@
 
                 <div class="card h-100 shadow-sm border-0">
 
-                    {% if doctor.profile_photo %}
-                    <img src="{{ doctor.profile_photo.url }}" class="card-img-top"
-                        style="height:300px; object-fit:cover;">
+                    {% if doctor.name == "Arjun Sharma" %}
+                    <img src="{% static 'images/arjun_sharma.png' %}" class="card-img-top"
+                        style="height:300px; object-fit:cover;" alt="Dr. Arjun Sharma">
+
+                    {% elif doctor.name == "Vivek Kumar" %}
+                    <img src="{% static 'images/vivek_kumar.png' %}" class="card-img-top"
+                        style="height:300px; object-fit:cover;" alt="Dr. Vivek Kumar">
+
+                    {% elif doctor.name == "Sneha Rao" %}
+                    <img src="{% static 'images/sneha_rao.png' %}" class="card-img-top"
+                        style="height:300px; object-fit:cover;" alt="Dr. Sneha Rao">
+
+                    {% elif doctor.name == "Rahul Verma" %}
+                    <img src="{% static 'images/rahul_verma.png' %}" class="card-img-top"
+                        style="height:300px; object-fit:cover;" alt="Dr. Rahul Verma">
+
+                    {% elif doctor.name == "Anjali Mehta" %}
+                    <img src="{% static 'images/anjali_mehta.png' %}" class="card-img-top"
+                        style="height:300px; object-fit:cover;" alt="Dr. Anjali Mehta">
+
+                    {% elif doctor.name == "Priya Reddy" %}
+                    <img src="{% static 'images/priya_reddy.png' %}" class="card-img-top"
+                        style="height:300px; object-fit:cover;" alt="Dr. Priya Reddy">
+
+                    {% else %}
+                    <img src="{% static 'images/default-doctor.jpg' %}" class="card-img-top"
+                        style="height:300px; object-fit:cover;" alt="Doctor">
                     {% endif %}
 
                     <div class="card-body">

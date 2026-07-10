@@ -53,11 +53,11 @@ class Doctor(models.Model):
         help_text="Example: Monday,Wednesday,Friday"
     )
 
-    profile_photo = models.ImageField(
-        upload_to="doctors/photos/",
-        blank=True,
-        null=True
-    )
+    image_name = models.CharField(
+    max_length=100,
+    blank=True,
+    help_text="Example: arjun_sharma.png"
+)
 
     is_active = models.BooleanField(default=True)
 
