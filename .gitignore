@@ -7,7 +7,6 @@ __pycache__/
 .Python
 
 ### Django ###
-db.sqlite3
 staticfiles/
 # Keep media directory tracked but ignore uploaded content
 media/*
@@ -26,4 +25,4 @@ media/*
 
 ### OS ###
 .DS_Store
-Thumbs.db
+Thumbs.db
